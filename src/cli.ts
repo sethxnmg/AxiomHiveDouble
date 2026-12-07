@@ -11,6 +11,7 @@ Usage:
 
 Commands:
   demo       Run the defensive workflow demonstration
+  surveil    Run passive live surveillance against reserved targets
   tabletop   Run the MCP security tabletop and write tabletop-report.json
   artifacts  Generate deployment-artifact Markdown files
   help       Show this help message
@@ -33,6 +34,11 @@ async function main(): Promise<void> {
     case "demo": {
       const { runDemo } = await import("./demo");
       await runDemo();
+      break;
+    }
+    case "surveil": {
+      const { runLiveSurveillance } = await import("./surveillance/liveDemo");
+      await runLiveSurveillance();
       break;
     }
     case "tabletop": {

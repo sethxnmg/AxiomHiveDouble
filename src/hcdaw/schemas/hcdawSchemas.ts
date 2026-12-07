@@ -187,6 +187,12 @@ export const HCDAW_INTAKE_SCHEMA = {
     "created_at",
     "requester_identity",
     "lifecycle_state",
+    "execution_outcome",
+    "governance_signoff",
+    "current_action_index",
+    "action_results",
+    "safety_check_results",
+    "stop_conditions_triggered",
     "plan_digest_sha256",
   ],
   properties: {
@@ -276,9 +282,73 @@ export const HCDAW_INTAKE_SCHEMA = {
     created_at: { type: "string", format: "date-time" },
     requester_identity: { type: "string", minLength: 1 },
     lifecycle_state: { type: "string", enum: [LifecycleState.SUBMITTED, LifecycleState.VALIDATED] },
+    execution_outcome: {
+      type: "string",
+      enum: [ExecutionOutcome.NOT_EXECUTED],
+    },
+    governance_signoff: {
+      type: "string",
+      enum: [GovernanceSignoff.NOT_REQUIRED],
+    },
+    current_action_index: { type: "integer", minimum: 0 },
+    action_results: {
+      type: "array",
+      items: { $ref: "#/$defs/action_result" },
+    },
+    safety_check_results: {
+      type: "array",
+      items: { $ref: "#/$defs/safety_check_result" },
+    },
+    stop_conditions_triggered: {
+      type: "array",
+      items: { $ref: "#/$defs/stop_condition" },
+    },
     plan_digest_sha256: { type: "string", pattern: "^[a-f0-9]{64}$" },
   },
   $defs: {
+    action_result: {
+      type: "object",
+      additionalProperties: false,
+      required: ["action_id", "started_at", "status"],
+      properties: {
+        action_id: { type: "string" },
+        started_at: { type: "string", format: "date-time" },
+        completed_at: { type: "string", format: "date-time" },
+        status: {
+          type: "string",
+          enum: ["pending", "running", "completed", "failed", "halted", "rolled_back"],
+        },
+        output: { type: "object" },
+        error: { type: "string" },
+        rollback_executed: { type: "boolean" },
+      },
+    },
+    safety_check_result: {
+      type: "object",
+      additionalProperties: false,
+      required: ["check_id", "passed", "checked_at"],
+      properties: {
+        check_id: { type: "string" },
+        passed: { type: "boolean" },
+        checked_at: { type: "string", format: "date-time" },
+        details: { type: "string" },
+      },
+    },
+    stop_condition: {
+      type: "object",
+      additionalProperties: false,
+      required: ["condition_id", "triggered_at", "triggered_by", "description", "action_index"],
+      properties: {
+        condition_id: { type: "string" },
+        triggered_at: { type: "string", format: "date-time" },
+        triggered_by: {
+          type: "string",
+          enum: ["operator", "system", "interlock", "scope_violation", "timeout", "stop_condition"],
+        },
+        description: { type: "string" },
+        action_index: { type: "integer", minimum: 0 },
+      },
+    },
     precondition: {
       type: "object",
       additionalProperties: false,
@@ -444,22 +514,24 @@ export const HCDAW_EXECUTION_AUTHORIZED_SCHEMA = {
 // STAGE 7: CLOSEOUT SCHEMA (seals closeout evidence)
 // ============================================================================
 
-export const HCDAW_CLOSEOUT_SCHEMA = {
+const HCDAW_EXECUTED_CLOSEOUT_SCHEMA = {
   ...HCDAW_EXECUTION_AUTHORIZED_SCHEMA,
-  $id: "https://axiomhive.io/schemas/hcdaw/closeout/v1.1",
-  title: "HCDAW v1.1 Closeout Schema",
+  $id: "https://axiomhive.io/schemas/hcdaw/closeout/executed/v1.1",
+  title: "HCDAW v1.1 Executed Task Closeout Schema",
   description: "Stage 7 validation: Execution-authorized schema + closeout evidence + governance signoff",
   required: [
     ...HCDAW_EXECUTION_AUTHORIZED_SCHEMA.required,
     "execution_outcome",
     "governance_signoff",
     "closeout_evidence",
+    "closed_at",
   ],
   properties: {
     ...HCDAW_EXECUTION_AUTHORIZED_SCHEMA.properties,
     execution_outcome: { type: "string", enum: Object.values(ExecutionOutcome) },
     governance_signoff: { type: "string", enum: Object.values(GovernanceSignoff) },
     lifecycle_state: { type: "string", enum: [LifecycleState.CLOSED] },
+    closed_at: { type: "string", format: "date-time" },
     closeout_evidence: {
       type: "object",
       additionalProperties: false,
@@ -493,6 +565,107 @@ export const HCDAW_CLOSEOUT_SCHEMA = {
   },
 } satisfies AnySchema;
 
+const HCDAW_PRE_EXECUTION_CLOSEOUT_SCHEMA = {
+  ...HCDAW_INTAKE_SCHEMA,
+  $id: "https://axiomhive.io/schemas/hcdaw/closeout/pre-execution/v1.1",
+  title: "HCDAW v1.1 Pre-Execution Closeout Schema",
+  description: "Stage 7 closeout for a task rejected or stopped before execution",
+  required: [
+    ...HCDAW_INTAKE_SCHEMA.required,
+    "execution_outcome",
+    "governance_signoff",
+    "closed_from_lifecycle_state",
+    "closeout_evidence",
+    "closed_at",
+  ],
+  properties: {
+    ...HCDAW_INTAKE_SCHEMA.properties,
+    lifecycle_state: { type: "string", enum: [LifecycleState.CLOSED] },
+    execution_outcome: { type: "string", enum: [ExecutionOutcome.NOT_EXECUTED] },
+    governance_signoff: {
+      type: "string",
+      enum: [GovernanceSignoff.NOT_REQUIRED, GovernanceSignoff.REJECTED_SIGNOFF],
+    },
+    closed_from_lifecycle_state: {
+      type: "string",
+      enum: [
+        LifecycleState.REJECTED,
+        LifecycleState.EXPIRED,
+        LifecycleState.CANCELLED,
+        LifecycleState.SUPERSEDED,
+        LifecycleState.PRECHECK_FAILED,
+      ],
+    },
+    closed_at: { type: "string", format: "date-time" },
+    closeout_evidence: {
+      type: "object",
+      additionalProperties: false,
+      required: ["closure_reason", "audit_bundle_ref", "closed_at"],
+      properties: {
+        closure_reason: { type: "string", minLength: 1 },
+        audit_bundle_ref: { type: "string", format: "uri" },
+        closed_at: { type: "string", format: "date-time" },
+      },
+    },
+  },
+} satisfies AnySchema;
+
+const HCDAW_AUTHORIZED_PRE_EXECUTION_CLOSEOUT_SCHEMA = {
+  ...HCDAW_EXECUTION_AUTHORIZED_SCHEMA,
+  $id: "https://axiomhive.io/schemas/hcdaw/closeout/authorized-pre-execution/v1.1",
+  title: "HCDAW v1.1 Authorized Pre-Execution Closeout Schema",
+  description: "Stage 7 closeout for an approved task stopped before execution",
+  required: [
+    ...HCDAW_EXECUTION_AUTHORIZED_SCHEMA.required,
+    "execution_outcome",
+    "governance_signoff",
+    "closed_from_lifecycle_state",
+    "closeout_evidence",
+    "closed_at",
+  ],
+  properties: {
+    ...HCDAW_EXECUTION_AUTHORIZED_SCHEMA.properties,
+    lifecycle_state: { type: "string", enum: [LifecycleState.CLOSED] },
+    execution_outcome: { type: "string", enum: [ExecutionOutcome.NOT_EXECUTED] },
+    governance_signoff: {
+      type: "string",
+      enum: [GovernanceSignoff.NOT_REQUIRED, GovernanceSignoff.REJECTED_SIGNOFF],
+    },
+    closed_from_lifecycle_state: {
+      type: "string",
+      enum: [
+        LifecycleState.EXPIRED,
+        LifecycleState.CANCELLED,
+        LifecycleState.SUPERSEDED,
+        LifecycleState.PRECHECK_FAILED,
+      ],
+    },
+    closeout_evidence: {
+      type: "object",
+      additionalProperties: false,
+      required: ["closure_reason", "audit_bundle_ref", "closed_at"],
+      properties: {
+        closure_reason: { type: "string", minLength: 1 },
+        audit_bundle_ref: { type: "string", format: "uri" },
+        closed_at: { type: "string", format: "date-time" },
+      },
+    },
+    closed_at: { type: "string", format: "date-time" },
+  },
+} satisfies AnySchema;
+
+export const HCDAW_CLOSEOUT_SCHEMA = {
+  $schema: "https://json-schema.org/draft/2020-12/schema",
+  $id: "https://axiomhive.io/schemas/hcdaw/closeout/v1.1",
+  title: "HCDAW v1.1 Closeout Schema",
+  description: "Stage 7 closeout for executed and pre-execution terminal tasks",
+  oneOf: [
+    HCDAW_EXECUTED_CLOSEOUT_SCHEMA,
+    HCDAW_PRE_EXECUTION_CLOSEOUT_SCHEMA,
+    HCDAW_AUTHORIZED_PRE_EXECUTION_CLOSEOUT_SCHEMA,
+  ],
+} satisfies AnySchema;
+
 // ============================================================================
 // Schema Registry and Validation Helpers
 // ============================================================================
@@ -509,7 +682,23 @@ export function getSchema(stage: SchemaStage): AnySchema {
   return HCDAW_SCHEMAS[stage];
 }
 
-export function validateStageTransition(currentStage: SchemaStage, nextStage: SchemaStage): boolean {
+export function validateStageTransition(
+  currentStage: SchemaStage,
+  nextStage: SchemaStage,
+  terminalState?: LifecycleState,
+): boolean {
+  if (currentStage === "intake" && nextStage === "closeout") {
+    return (
+      terminalState !== undefined &&
+      [
+        LifecycleState.REJECTED,
+        LifecycleState.EXPIRED,
+        LifecycleState.CANCELLED,
+        LifecycleState.SUPERSEDED,
+        LifecycleState.PRECHECK_FAILED,
+      ].includes(terminalState)
+    );
+  }
   const validTransitions: Record<SchemaStage, SchemaStage[]> = {
     intake: ["execution_authorized"],
     execution_authorized: ["closeout"],

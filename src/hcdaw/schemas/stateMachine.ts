@@ -302,52 +302,37 @@ export function mapLifecycleToExecutionOutcome(
   lifecycleState: LifecycleState,
   stopConditions: StopCondition[],
   acceptanceCriteria: AcceptanceCriterion[],
-): ExecutionOutcome {
+): ExecutionOutcome | null {
   // Pre-execution terminal states
   if (isPreExecutionTerminalState(lifecycleState)) {
     return ExecutionOutcome.NOT_EXECUTED;
   }
-  
-  // During execution
-  if (lifecycleState === LifecycleState.EXECUTING || lifecycleState === LifecycleState.PAUSED_AT_GATE) {
-    return ExecutionOutcome.NOT_EXECUTED; // Still in progress
-  }
-  
-  // Halted at gate
-  if (lifecycleState === LifecycleState.PAUSED_AT_GATE && stopConditions.some(s => s.triggered_by === "operator")) {
+
+  const lastStop = stopConditions.at(-1);
+  if (lifecycleState === LifecycleState.PAUSED_AT_GATE && lastStop?.triggered_by === "operator") {
     return ExecutionOutcome.HALTED_AT_GATE;
   }
-  
-  // Stop condition triggered
-  if (stopConditions.length > 0) {
-    const lastStop = stopConditions[stopConditions.length - 1];
-    if (lastStop.triggered_by === "stop_condition" || lastStop.triggered_by === "system") {
+
+  if (lastStop) {
+    if (
+      lastStop.triggered_by === "stop_condition" ||
+      lastStop.triggered_by === "system" ||
+      lastStop.triggered_by === "interlock"
+    ) {
       return ExecutionOutcome.HALTED_STOP_CONDITION;
     }
     if (lastStop.triggered_by === "scope_violation" || lastStop.triggered_by === "timeout") {
       return ExecutionOutcome.HALTED_SCOPE_OR_TOOL_ERROR;
     }
   }
-  
+
   // Verification phase
   if (lifecycleState === LifecycleState.VERIFYING) {
     const allPassed = acceptanceCriteria.every(ac => ac.passed === true);
     return allPassed ? ExecutionOutcome.COMPLETED_ALL_ACTIONS : ExecutionOutcome.FAILED_ACCEPTANCE;
   }
-  
-  // Recovery phase
-  if (lifecycleState === LifecycleState.RECOVERING) {
-    // Would need recovery result to determine
-    return ExecutionOutcome.RECOVERING; // Intermediate
-  }
-  
-  // Closed - determine from evidence
-  if (lifecycleState === LifecycleState.CLOSED) {
-    // This would be set based on closeout evidence
-    return ExecutionOutcome.NOT_EXECUTED; // Placeholder
-  }
-  
-  return ExecutionOutcome.NOT_EXECUTED;
+
+  return null;
 }
 
 // ============================================================================

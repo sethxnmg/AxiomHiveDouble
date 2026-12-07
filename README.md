@@ -5,7 +5,13 @@ Axiom Hive is a TypeScript defensive swarm-agent framework designed around missi
 The repository provides a small working example plus reusable in-memory components for coordinating agents ("demons"), distributing tasks, routing messages, checking ethical alignment, indexing repositories, and classifying web sources.
 
 > [!IMPORTANT]
-> Axiom Hive is a defensive, non-escalatory framework. It does not contain a real surveillance or autonomous mitigation implementation; the included demos and tabletop model these workflows with local sample data and status reporting.
+> Axiom Hive is a defensive, non-escalatory framework. It contains a real passive
+> surveillance implementation against live network targets (`npm run surveil`) in
+> addition to the synthetic demo and tabletop, which model workflows with local
+> sample data and status reporting. Surveillance is passive observation only
+> (DNS, TCP port reachability, HTTP headers, TLS certificate, ping); no payloads,
+> no exploitation, and no active interaction beyond a standard connection probe.
+> All observations pass through the ethics gate and response guardrails.
 
 ## Features
 
@@ -67,6 +73,7 @@ The demo creates a defensive surveillance mission, adds two agents, runs ethics 
 | `npm run lint` | Lint TypeScript files |
 | `npm run cli -- <command>` | Run the Axiom Hive CLI through `ts-node` |
 | `npm run demo` | Run the defensive workflow demonstration |
+| `npm run surveil` | Run passive live surveillance against reserved targets |
 | `npm run tabletop` | Run the MCP tabletop and write the report |
 | `npm run artifacts` | Generate deployment-artifact Markdown files |
 
@@ -78,11 +85,13 @@ After building, the package exposes an `axiom-hive` executable:
 npm run build
 npm run cli -- help
 npm run cli -- demo
+npm run cli -- surveil
 npm run cli -- tabletop
 npm run cli -- artifacts
 
 node dist/cli.js help
 node dist/cli.js demo
+node dist/cli.js surveil
 node dist/cli.js tabletop
 node dist/cli.js artifacts
 ```

@@ -1,12 +1,18 @@
-import { createHash } from "node:crypto";
 import Ajv2020 from "ajv/dist/2020";
 import addFormats from "ajv-formats";
 import type { ErrorObject, ValidateFunction } from "ajv";
 import {
+  computePlanDigest,
+  computeScopeHash,
+} from "./schemas/planBinding";
+import type { PlanBindingInput } from "./schemas/planBinding";
+import {
   ExecutionOutcome,
   GovernanceSignoff,
   HCDAW_SCHEMAS,
+  ExecutionRiskTier,
   SchemaStage,
+  Reversibility,
   validateStageTransition,
 } from "./schemas/hcdawSchemas";
 
@@ -33,106 +39,125 @@ const validators: Record<SchemaStage, ValidateFunction> = {
   closeout: ajv.compile(HCDAW_SCHEMAS.closeout),
 };
 
-const PLAN_FIELDS = [
-  "task_id",
-  "objective",
-  "authorized_scope",
-  "excluded_targets",
-  "proposed_actions",
-  "risk_and_safety_controls",
-  "recovery_plan",
-  "domain_profile",
-] as const;
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function canonicalize(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    return value.map(canonicalize);
-  }
-  if (!isRecord(value)) {
-    return value;
-  }
-  return Object.fromEntries(
-    Object.keys(value)
-      .sort()
-      .map((key) => [key, canonicalize(value[key])]),
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+function isProposedAction(value: unknown): value is PlanBindingInput["proposed_actions"][number] {
+  return (
+    isRecord(value) &&
+    typeof value.action_id === "string" &&
+    Number.isInteger(value.order) &&
+    isRecord(value.command_or_parameters) &&
+    Object.values(Reversibility).includes(value.reversibility as Reversibility) &&
+    typeof value.approval_gate_before === "boolean" &&
+    typeof value.approval_gate_after === "boolean" &&
+    Object.values(ExecutionRiskTier).includes(value.execution_risk_tier as ExecutionRiskTier) &&
+    isStringArray(value.target_identifiers) &&
+    typeof value.expected_effect === "string" &&
+    typeof value.non_reversible === "boolean" &&
+    (value.mapped_rollback_action_id === undefined ||
+      typeof value.mapped_rollback_action_id === "string")
   );
 }
 
-function sha256(value: unknown): string {
-  const serialized = JSON.stringify(canonicalize(value));
-  if (serialized === undefined) {
-    throw new TypeError("Value cannot be represented as JSON");
-  }
-  return createHash("sha256").update(serialized).digest("hex");
+function isRecoveryPlan(value: unknown): value is PlanBindingInput["recovery_plan"] {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.rollback_actions) &&
+    value.rollback_actions.every(
+      (action) =>
+        isRecord(action) &&
+        typeof action.rollback_action_id === "string" &&
+        isRecord(action.command_or_parameters) &&
+        Object.values(Reversibility).includes(action.reversibility as Reversibility) &&
+        typeof action.mapped_action_id === "string",
+    ) &&
+    isStringArray(value.safe_quiescence_commands) &&
+    Number.isInteger(value.max_recovery_time_seconds) &&
+    typeof value.requires_manual_reset === "boolean"
+  );
 }
 
-function pickFields(
-  value: Record<string, unknown>,
-  fields: readonly string[],
-): Record<string, unknown> {
-  return Object.fromEntries(fields.filter((field) => field in value).map((field) => [field, value[field]]));
+function isAcceptanceCriterion(
+  value: unknown,
+): value is PlanBindingInput["acceptance_criteria"][number] {
+  return (
+    isRecord(value) &&
+    typeof value.criterion_id === "string" &&
+    typeof value.description === "string" &&
+    ["automated", "manual_inspection", "test_execution", "evidence_review"].includes(
+      String(value.verification_method),
+    ) &&
+    (value.passed === undefined || typeof value.passed === "boolean") &&
+    (value.verified_at === undefined || typeof value.verified_at === "string") &&
+    (value.verified_by === undefined || typeof value.verified_by === "string") &&
+    (value.evidence_ref === undefined || typeof value.evidence_ref === "string")
+  );
+}
+
+function toPlanBindingInput(task: Record<string, unknown>): PlanBindingInput {
+  const scope = task.authorized_scope;
+  const proposedActions = task.proposed_actions;
+  const recoveryPlan = task.recovery_plan;
+  const acceptanceCriteria = task.acceptance_criteria;
+  if (
+    typeof task.task_id !== "string" ||
+    !isRecord(scope) ||
+    !isStringArray(scope.target_identifiers) ||
+    !isStringArray(scope.action_types) ||
+    !isRecord(scope.time_window) ||
+    typeof scope.time_window.starts_at !== "string" ||
+    typeof scope.time_window.expires_at !== "string" ||
+    !Array.isArray(proposedActions) ||
+    !proposedActions.every(isProposedAction) ||
+    !isRecoveryPlan(recoveryPlan) ||
+    !Array.isArray(acceptanceCriteria) ||
+    !acceptanceCriteria.every(isAcceptanceCriterion)
+  ) {
+    throw new TypeError("Task does not contain the fields required for plan binding");
+  }
+  return {
+    task_id: task.task_id,
+    authorized_scope: {
+      target_identifiers: scope.target_identifiers,
+      action_types: scope.action_types,
+      time_window: {
+        starts_at: scope.time_window.starts_at,
+        expires_at: scope.time_window.expires_at,
+      },
+    },
+    proposed_actions: proposedActions,
+    recovery_plan: recoveryPlan as unknown as PlanBindingInput["recovery_plan"],
+    acceptance_criteria: acceptanceCriteria,
+  };
 }
 
 export function computePlanDigestSha256(task: Record<string, unknown>): string {
-  const plan: Record<string, unknown> = {};
-  for (const field of PLAN_FIELDS) {
-    if (!(field in task)) {
-      throw new TypeError(`Task is missing plan field: ${field}`);
-    }
-    plan[field] = task[field];
-  }
-  if (!Array.isArray(task.preconditions) || !Array.isArray(task.acceptance_criteria)) {
-    throw new TypeError("Task preconditions and acceptance_criteria must be arrays");
-  }
-  plan.preconditions = task.preconditions.map((precondition) =>
-    isRecord(precondition)
-      ? pickFields(precondition, [
-          "precondition_id",
-          "description",
-          "check_type",
-          "slsa_attestation_required",
-        ])
-      : precondition,
-  );
-  plan.acceptance_criteria = task.acceptance_criteria.map((criterion) =>
-    isRecord(criterion)
-      ? pickFields(criterion, ["criterion_id", "description", "verification_method"])
-      : criterion,
-  );
-  const controls = task.risk_and_safety_controls;
-  if (isRecord(controls) && isRecord(controls.safety_metadata)) {
-    const safety = controls.safety_metadata;
-    plan.risk_and_safety_controls = {
-      ...pickFields(controls, ["execution_mode", "concurrency_groups"]),
-      safety_metadata: {
-        ...pickFields(safety, ["safety_review_ref", "incident_contact"]),
-        interlock_checks: Array.isArray(safety.interlock_checks)
-          ? safety.interlock_checks.map((check) =>
-              isRecord(check) ? pickFields(check, ["interlock_id", "description"]) : check,
-            )
-          : safety.interlock_checks,
-        slsa_attestation_refs: Array.isArray(safety.slsa_attestation_refs)
-          ? safety.slsa_attestation_refs.map((reference) =>
-              isRecord(reference)
-                ? pickFields(reference, ["track", "level", "vsa_uri"])
-                : reference,
-            )
-          : safety.slsa_attestation_refs,
-      },
-    };
-  }
-  return sha256(plan);
+  return computePlanDigest(toPlanBindingInput(task)).plan_digest_sha256;
 }
 
 export function computeScopeHashSha256(scope: unknown): string {
-  if (!isRecord(scope)) {
-    throw new TypeError("Authorized scope must be an object");
+  if (
+    !isRecord(scope) ||
+    !isStringArray(scope.target_identifiers) ||
+    !isStringArray(scope.action_types) ||
+    !isRecord(scope.time_window) ||
+    typeof scope.time_window.starts_at !== "string" ||
+    typeof scope.time_window.expires_at !== "string"
+  ) {
+    throw new TypeError("Authorized scope does not contain the fields required for scope binding");
   }
-  return sha256(scope);
+  return computeScopeHash({
+    target_identifiers: scope.target_identifiers,
+    action_types: scope.action_types,
+    time_window_starts_at: scope.time_window.starts_at,
+    time_window_expires_at: scope.time_window.expires_at,
+  }).scope_hash_sha256;
 }
 
 function toIssue(error: ErrorObject): ValidationIssue {

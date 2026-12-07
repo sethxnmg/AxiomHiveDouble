@@ -7,7 +7,7 @@ stages:
 2. **Execution authorized**: requires a separate approver and binds the
    approval record to the plan digest and authorized-scope hash.
 3. **Closeout**: requires execution outcome, governance signoff, and closeout
-   evidence.
+   evidence. It supports both executed tasks and tasks closed before execution.
 
 The schemas use JSON Schema Draft 2020-12. Runtime checks are provided by
 `validateHcdawStage`; `validateStageTransition` restricts schema-stage movement
@@ -28,12 +28,20 @@ if (!result.valid) {
 }
 ```
 
-`computePlanDigestSha256` hashes canonical JSON for the declared plan fields,
-excluding mutable verification results and workflow state. A changed plan
-therefore requires a new digest and approval. The execution validator checks
+`computePlanDigestSha256` uses the canonical binding implementation in
+`schemas/planBinding.ts`: the digest covers `task_id`, `authorized_scope`,
+`proposed_actions`, `recovery_plan`, and the immutable identity/description/
+verification-method fields of `acceptance_criteria`. It excludes mutable
+acceptance results and workflow state. A changed bound field therefore requires
+a new digest and approval. The execution validator checks
 that the approval's requester matches the task, the approver is a different
 identity, the digest and scope hash match, and the approval window is current
 and within its declared TTL.
+
+Pre-execution terminal records close rejected, expired, cancelled, superseded,
+or pre-check-failed tasks without requiring a fictitious approval or execution
+record. They carry the prior terminal state, a closure reason, and an audit
+bundle reference.
 
 ## Limits
 

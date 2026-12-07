@@ -12,8 +12,21 @@
  * Also satisfies SLSA v1.2 two-party review, SOC 2 CC8, OWASP ASI03
  */
 
+interface JsonWebKey {
+  kty: string;
+  crv?: string;
+  x?: string;
+  y?: string;
+  d?: string;
+  n?: string;
+  e?: string;
+  alg?: string;
+  use?: string;
+  kid?: string;
+}
+
 import { createHash, randomBytes, sign, verify } from "node:crypto";
-import { ExecutionRiskTier } from "./schemas/hcdawSchemas";
+import { ExecutionRiskTier } from "../schemas/hcdawSchemas";
 
 export interface Identity {
   identity_id: string;

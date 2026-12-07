@@ -11,6 +11,11 @@ import {
   validateHcdawStage,
   validateStageTransition,
 } from "../src/hcdaw/validation";
+import {
+  isValidLifecycleTransition,
+  mapLifecycleToExecutionOutcome,
+} from "../src/hcdaw/schemas/stateMachine";
+import { runValidationVectorTest } from "../src/hcdaw/schemas/planBinding";
 
 const now = new Date("2026-12-07T00:01:00.000Z");
 
@@ -75,6 +80,12 @@ function makeIntakeTask(): Record<string, unknown> {
     created_at: "2026-12-07T00:00:00.000Z",
     requester_identity: "requester-1",
     lifecycle_state: LifecycleState.SUBMITTED,
+    execution_outcome: ExecutionOutcome.NOT_EXECUTED,
+    governance_signoff: GovernanceSignoff.NOT_REQUIRED,
+    current_action_index: 0,
+    action_results: [],
+    safety_check_results: [],
+    stop_conditions_triggered: [],
   };
   task.plan_digest_sha256 = computePlanDigestSha256(task);
   return task;
@@ -103,6 +114,7 @@ function makeCloseoutTask(): Record<string, unknown> {
   return {
     ...makeExecutionTask(),
     lifecycle_state: LifecycleState.CLOSED,
+    closed_at: "2026-12-07T00:22:00.000Z",
     execution_outcome: ExecutionOutcome.COMPLETED_ALL_ACTIONS,
     governance_signoff: GovernanceSignoff.ACCEPTED,
     closeout_evidence: {
@@ -147,14 +159,30 @@ test("execution approval must be separate and bound to the task and scope", () =
   }
 });
 
-test("plan digest changes when immutable plan content changes", () => {
+test("plan digest changes when bound scope changes", () => {
   const task = makeIntakeTask();
-  task.objective = "A materially different defensive objective";
+  const scope = task.authorized_scope as Record<string, unknown>;
+  scope.target_identifiers = ["another-synthetic-lab"];
   const result = validateHcdawStage("intake", task, { now });
   assert.equal(result.valid, false);
   if (!result.valid) {
     assert.ok(result.errors.some((issue) => issue.path === "/plan_digest_sha256"));
   }
+});
+
+test("canonical plan-binding vector and tamper check remain stable", () => {
+  const result = runValidationVectorTest();
+  assert.equal(result.passed, true);
+  assert.equal(result.tamperedTestPassed, true);
+});
+
+test("mutable acceptance results do not invalidate the approved plan digest", () => {
+  const task = makeIntakeTask();
+  const criteria = task.acceptance_criteria as Array<Record<string, unknown>>;
+  criteria[0].passed = true;
+  criteria[0].verified_at = "2026-12-07T00:02:00.000Z";
+  const result = validateHcdawStage("intake", task, { now });
+  assert.equal(result.valid, true);
 });
 
 test("closeout requires its evidence and valid approval binding", () => {
@@ -172,9 +200,77 @@ test("closeout validation does not expire an already completed approval", () => 
   assert.equal(result.valid, true);
 });
 
+test("pre-execution terminal tasks can close without an approval record", () => {
+  const task = makeIntakeTask();
+  task.lifecycle_state = LifecycleState.CLOSED;
+  task.execution_outcome = ExecutionOutcome.NOT_EXECUTED;
+  task.governance_signoff = GovernanceSignoff.NOT_REQUIRED;
+  task.closed_from_lifecycle_state = LifecycleState.REJECTED;
+  task.closed_at = "2026-12-07T00:02:00.000Z";
+  task.closeout_evidence = {
+    closure_reason: "Rejected during intake review",
+    audit_bundle_ref: "https://example.test/audit/rejected",
+    closed_at: "2026-12-07T00:02:00.000Z",
+  };
+
+  const result = validateHcdawStage("closeout", task, { now });
+  assert.equal(result.valid, true);
+  assert.equal(validateStageTransition("intake", "closeout"), false);
+  assert.equal(
+    validateStageTransition("intake", "closeout", LifecycleState.REJECTED),
+    true,
+  );
+});
+
+test("approved tasks can close without execution after expiry", () => {
+  const task = makeExecutionTask();
+  task.lifecycle_state = LifecycleState.CLOSED;
+  task.execution_outcome = ExecutionOutcome.NOT_EXECUTED;
+  task.governance_signoff = GovernanceSignoff.NOT_REQUIRED;
+  task.closed_from_lifecycle_state = LifecycleState.EXPIRED;
+  task.closeout_evidence = {
+    closure_reason: "Approval expired before execution",
+    audit_bundle_ref: "https://example.test/audit/expired",
+    closed_at: "2026-12-07T00:20:00.000Z",
+  };
+  task.closed_at = "2026-12-07T00:20:00.000Z";
+
+  const result = validateHcdawStage("closeout", task, {
+    now: new Date("2026-12-07T00:20:00.000Z"),
+  });
+  assert.equal(result.valid, true);
+});
+
 test("schema stages transition only in order", () => {
   assert.equal(validateStageTransition("intake", "execution_authorized"), true);
   assert.equal(validateStageTransition("execution_authorized", "closeout"), true);
   assert.equal(validateStageTransition("intake", "closeout"), false);
   assert.equal(validateStageTransition("closeout", "intake"), false);
+});
+
+test("lifecycle outcome mapping handles gates and leaves in-progress states unresolved", () => {
+  assert.deepEqual(
+    isValidLifecycleTransition(LifecycleState.REJECTED, LifecycleState.CLOSED),
+    { valid: true, stage: 7, description: "Rejected task closed" },
+  );
+  assert.equal(
+    mapLifecycleToExecutionOutcome(
+      LifecycleState.PAUSED_AT_GATE,
+      [
+        {
+          condition_id: "STOP-1",
+          triggered_at: "2026-12-07T00:01:00.000Z",
+          triggered_by: "operator",
+          description: "Awaiting operator approval",
+          action_index: 1,
+        },
+      ],
+      [],
+    ),
+    ExecutionOutcome.HALTED_AT_GATE,
+  );
+  assert.equal(
+    mapLifecycleToExecutionOutcome(LifecycleState.RECOVERING, [], []),
+    null,
+  );
 });

@@ -13,8 +13,8 @@ import type {
   ProposedAction,
   RecoveryPlan,
   AcceptanceCriteria,
-  Reversibility,
 } from "./hcdawSchemas";
+import { Reversibility } from "./hcdawSchemas";
 
 export interface PlanBindingInput {
   task_id: string;
@@ -112,7 +112,11 @@ export function computePlanDigest(input: PlanBindingInput): PlanDigestResult {
     authorized_scope: input.authorized_scope,
     proposed_actions: input.proposed_actions,
     recovery_plan: input.recovery_plan,
-    acceptance_criteria: input.acceptance_criteria,
+    acceptance_criteria: input.acceptance_criteria.map((criterion) => ({
+      criterion_id: criterion.criterion_id,
+      description: criterion.description,
+      verification_method: criterion.verification_method,
+    })),
   };
   
   const canonicalJson = canonicalStringify(canonicalObj);

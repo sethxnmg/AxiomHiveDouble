@@ -22,7 +22,7 @@ function formatReport(r: ReturnType<typeof statusReporter.generateReport>): stri
   return lines.join("\n");
 }
 
-async function runDemo(): Promise<void> {
+export async function runDemo(): Promise<void> {
   const bus = new MessageBus();
   bus.setMaxRetries(3);
 
@@ -99,7 +99,9 @@ async function runDemo(): Promise<void> {
   }
 }
 
-runDemo().catch((err) => {
-  console.error("AxiomHive fatal:", err);
-  process.exit(1);
-});
+if (require.main === module) {
+  runDemo().catch((err) => {
+    console.error("AxiomHive fatal:", err);
+    process.exit(1);
+  });
+}

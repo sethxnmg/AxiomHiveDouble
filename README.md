@@ -64,6 +64,27 @@ The demo creates a defensive surveillance mission, adds two agents, runs ethics 
 | `npm start` | Run the compiled entry point |
 | `npm run typecheck` | Check types without emitting JavaScript |
 | `npm run lint` | Lint TypeScript files |
+| `npm run cli -- <command>` | Run the Axiom Hive CLI through `ts-node` |
+| `npm run demo` | Run the defensive workflow demonstration |
+| `npm run tabletop` | Run the MCP tabletop and write the report |
+| `npm run artifacts` | Generate deployment-artifact Markdown files |
+
+## CLI
+
+After building, the package exposes an `axiom-hive` executable:
+
+```bash
+npm run build
+npm run cli -- help
+npm run cli -- demo
+npm run cli -- tabletop
+npm run cli -- artifacts
+
+node dist/cli.js help
+node dist/cli.js demo
+node dist/cli.js tabletop
+node dist/cli.js artifacts
+```
 
 ## Project Structure
 

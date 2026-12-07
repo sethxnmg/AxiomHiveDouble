@@ -100,4 +100,6 @@ export function main(): void {
   console.log(`\nReport written to ${outPath}`);
 }
 
-main();
+if (require.main === module) {
+  main();
+}

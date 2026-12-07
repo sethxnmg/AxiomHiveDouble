@@ -3,13 +3,17 @@
   "version": "1.0.0",
   "description": "Axiom Hive Technology - defensive swarm-agent framework with non-escalatory ethics guardrails",
   "main": "dist/index.js",
+  "bin": {
+    "axiom-hive": "dist/cli.js"
+  },
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
     "dev": "ts-node src/index.ts",
+    "cli": "ts-node src/cli.ts",
+    "demo": "ts-node src/demo.ts",
     "tabletop": "ts-node src/tabletop/runner.ts",
     "artifacts": "ts-node src/tabletop/artifacts.ts",
-    "demo": "ts-node src/demo.ts",
     "lint": "eslint src --ext .ts",
     "typecheck": "tsc --noEmit"
   },

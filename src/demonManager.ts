@@ -79,10 +79,6 @@ export class DemonManager {
     const demon = this.demons.get(demonId);
     if (!demon) return;
     demon.heartbeatAt = new Date();
-    if (demon.status === DemonStatus.FAILED) {
-      demon.status = DemonStatus.IDLE;
-      demon.errorCount = 0;
-    }
     this.demons.set(demonId, demon);
   }
 

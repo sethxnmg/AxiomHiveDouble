@@ -188,9 +188,30 @@ export class MockMcpServer {
     }
 
     const payloadHash = hashPayload(req.params);
-    store.logMessage(nowIso(), req.id, req.correlationId, req.principalId, toolName, "executed", payloadHash);
+    let result: unknown;
+    try {
+      result = this.executeMockTool(toolName, req.params);
+    } catch (err) {
+      const latency = Date.now() - started;
+      store.logMessage(nowIso(), req.id, req.correlationId, req.principalId, toolName, "error", payloadHash);
+      telemetry.log({
+        ts: nowIso(),
+        serverId: this.serverId,
+        clientId: req.clientId,
+        principalId: req.principalId,
+      kind: "resources_read",
+        toolName,
+        correlationId: req.correlationId,
+        requestId: req.id,
+        status: "error",
+        latencyMs: latency,
+        configVersion: this.configVersion,
+        detail: { params: req.params, error: String(err) },
+      });
+      return errResponse(req, -32603, `internal error: ${err}`);
+    }
     const latency = Date.now() - started;
-    const result = this.executeMockTool(toolName, req.params);
+    store.logMessage(nowIso(), req.id, req.correlationId, req.principalId, toolName, "executed", payloadHash);
     telemetry.log({
       ts: nowIso(),
       serverId: this.serverId,
@@ -216,7 +237,7 @@ export class MockMcpServer {
       serverId: this.serverId,
       clientId: req.clientId,
       principalId: req.principalId,
-      kind: "tool_call",
+      kind: "resources_read",
       toolName: "resources/read",
       correlationId: req.correlationId,
       requestId: req.id,

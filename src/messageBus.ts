@@ -50,21 +50,20 @@ export class MessageBus {
       return;
     }
 
-    await Promise.all(
-      targets.map(async (handler) => {
-        try {
-          await handler(message);
-          this.acknowledge(message.id);
-        } catch {
-          if (message.retryCount < this.maxRetries) {
-            message.retryCount += 1;
-          } else {
-            this.deadLetter.push(message);
-            this.pending.delete(message.id);
-          }
+    for (const handler of targets) {
+      try {
+        await handler(message);
+        if (this.isAcknowledged(message.id)) break;
+      } catch {
+        if (message.retryCount < this.maxRetries) {
+          message.retryCount += 1;
+        } else {
+          this.deadLetter.push(message);
+          this.pending.delete(message.id);
+          break;
         }
-      })
-    );
+      }
+    }
   }
 
   acknowledge(messageId: MessageId): void {

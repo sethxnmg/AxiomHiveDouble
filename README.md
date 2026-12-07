@@ -5,7 +5,7 @@ Axiom Hive is a TypeScript defensive swarm-agent framework designed around missi
 The repository provides a small working example plus reusable in-memory components for coordinating agents ("demons"), distributing tasks, routing messages, checking ethical alignment, indexing repositories, and classifying web sources.
 
 > [!IMPORTANT]
-> Axiom Hive is a defensive, non-escalatory framework. It does not contain a real surveillance or autonomous mitigation implementation; the included demo models those workflows with local sample data and status reporting.
+> Axiom Hive is a defensive, non-escalatory framework. This must contain a real surveillance or autonomous mitigation implementation; the included demo models those workflows with local sample data and status reporting.
 
 ## Features
 

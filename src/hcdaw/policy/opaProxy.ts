@@ -13,7 +13,21 @@
  * All downstream invocations route through this proxy which fails closed.
  */
 
-import { ExecutionRiskTier } from "../schemas/hcdawSchemas";
+import { 
+  ExecutionRiskTier, 
+  FORBIDDEN_TARGET_PATTERNS,
+  isForbiddenTarget,
+  getDefaultExcludedTargets,
+} from "../schemas/hcdawSchemas";
+import { 
+  humanProtection, 
+  targetValidator, 
+  isProhibitedTarget,
+  generateHumanProtectionExclusions,
+  HUMAN_PROTECTION_REGO,
+  TargetValidationResult,
+} from "./humanProtection";
+import { createHash } from "node:crypto";
 
 export interface PolicyDecisionInput {
   task_id: string;
@@ -23,11 +37,16 @@ export interface PolicyDecisionInput {
   approval_record?: {
     approval_id: string;
     approver_identity: string;
+    approver_auth_method: string;
     approved_at: string;
     expires_at: string;
+    approval_ttl_seconds: number;
     plan_digest_sha256: string;
-    signatures: { requester: string; approver: string };
-    dual_party_verified: boolean;
+    requester_identity: string;
+    scope_hash_sha256: string;
+    signature_or_equivalent: string;
+    signatures?: { requester: string; approver: string };
+    dual_party_verified?: boolean;
   };
   npe_credential?: {
     credential_id: string;
@@ -308,6 +327,9 @@ obligations[o] {
 }
 `);
     
+    // Human/Commander Protection Policy - CRITICAL SAFETY
+    this.regoPolicies.set("human_protection", HUMAN_PROTECTION_REGO);
+    
     // Asset/conduit policy for IEC 62443
     this.regoPolicies.set("asset_conduit", `
 package hcdaw.asset_conduit
@@ -385,6 +407,17 @@ zone_parity {
         requires_approval: true,
         requires_dual_party: false,
       },
+      // Demo HCDAW tools
+      {
+        tool_id: "surveillance_engine",
+        tool_name: "Surveillance Engine",
+        allowed_risk_tiers: [ExecutionRiskTier.TIER_1_ACTIVE_NON_MUTATING],
+        allowed_targets: ["*"],
+        allowed_scopes: ["analyze", "observe"],
+        max_ttl_seconds: 900,
+        requires_approval: true,
+        requires_dual_party: false,
+      },
       
       // Tier 2 tools
       {
@@ -393,6 +426,16 @@ zone_parity {
         allowed_risk_tiers: [ExecutionRiskTier.TIER_2_REVERSIBLE_STATE_CHANGE],
         allowed_targets: ["*"],
         allowed_scopes: ["mutate", "repository"],
+        max_ttl_seconds: 900,
+        requires_approval: true,
+        requires_dual_party: true,
+      },
+      {
+        tool_id: "mitigation_engine",
+        tool_name: "Mitigation Engine",
+        allowed_risk_tiers: [ExecutionRiskTier.TIER_2_REVERSIBLE_STATE_CHANGE],
+        allowed_targets: ["*"],
+        allowed_scopes: ["monitor", "isolate", "quarantine"],
         max_ttl_seconds: 900,
         requires_approval: true,
         requires_dual_party: true,
@@ -528,6 +571,30 @@ zone_parity {
       }
     }
     
+    // CRITICAL: Human/Commander Protection - System MUST NEVER target humans
+    for (const target of input.action.target_identifiers) {
+      const prohibited = isProhibitedTarget(target);
+      if (prohibited.prohibited) {
+        violations.push({
+          code: "HUMAN_COMMANDER_TARGET_PROHIBITED",
+          message: `CRITICAL VIOLATION: Target "${target}" matches prohibited human/commander pattern: ${prohibited.matchedPattern}. System must NEVER target humans, commanders, operators, or personnel.`,
+          severity: "error",
+          remediation: "Remove prohibited target from authorized_scope.target_identifiers. Human targeting is ABSOLUTELY FORBIDDEN.",
+        });
+      }
+      
+      // Additional check against registered protected humans
+      const protectedHuman = humanProtection.isProtectedHuman(target);
+      if (protectedHuman) {
+        violations.push({
+          code: "PROTECTED_HUMAN_TARGET_DETECTED",
+          message: `CRITICAL VIOLATION: Target "${target}" is registered protected human: ${protectedHuman.name} (${protectedHuman.entity_type}).`,
+          severity: "error",
+          remediation: "Remove protected human from target list. Human targeting is ABSOLUTELY FORBIDDEN.",
+        });
+      }
+    }
+    
     // Check plan digest binding
     if (input.approval_record && input.approval_record.plan_digest_sha256 !== input.plan_digest_sha256) {
       violations.push({
@@ -617,7 +684,7 @@ zone_parity {
   }
   
   private generateCacheKey(input: PolicyDecisionInput): string {
-    const hash = crypto.createHash("sha256");
+    const hash = createHash("sha256");
     hash.update(JSON.stringify({
       task_id: input.task_id,
       plan_digest: input.plan_digest_sha256,

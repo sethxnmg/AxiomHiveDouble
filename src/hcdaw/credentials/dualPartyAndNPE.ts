@@ -56,6 +56,7 @@ export interface ApprovalAttestation {
   approved_at: string;
   expires_at: string;
   approval_ttl_seconds: number;
+  scope_hash_sha256: string;
   signatures: {
     requester: string;
     approver: string;
@@ -200,6 +201,7 @@ export class DualPartyAuthorizationService {
       approved_at: approvedAt.toISOString(),
       expires_at: expiresAt.toISOString(),
       approval_ttl_seconds: input.approval_ttl_seconds,
+      scope_hash_sha256: input.scope_hash_sha256,
       signatures: {
         requester: requesterSig,
         approver: approverSig,
@@ -373,7 +375,14 @@ export class EphemeralNPECredentialService {
     }
     return count;
   }
-  
+
+  /**
+   * Get credential by ID (public accessor)
+   */
+  getCredential(credentialId: string): NPECredential | undefined {
+    return this.issuedCredentials.get(credentialId);
+  }
+
   private createJWT(header: Record<string, unknown>, payload: Record<string, unknown>): string {
     const encode = (obj: Record<string, unknown>) => 
       Buffer.from(JSON.stringify(obj)).toString("base64url");

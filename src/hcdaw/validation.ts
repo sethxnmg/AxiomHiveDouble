@@ -14,6 +14,8 @@ import {
   SchemaStage,
   Reversibility,
   validateStageTransition,
+  FORBIDDEN_TARGET_PATTERNS,
+  isForbiddenTarget,
 } from "./schemas/hcdawSchemas";
 
 export interface ValidationIssue {
@@ -199,6 +201,20 @@ function crossFieldIssues(
   }
 
   if (stage === "intake") {
+    // CRITICAL: Validate no target matches forbidden patterns (human, commander, etc.)
+    // This is a hard safety constraint - system must NEVER target humans/commanders
+    const scope = task.authorized_scope;
+    if (isRecord(scope) && Array.isArray(scope.target_identifiers)) {
+      for (const target of scope.target_identifiers) {
+        if (typeof target === "string" && isForbiddenTarget(target)) {
+          issues.push({
+            path: "/authorized_scope/target_identifiers",
+            message: `Target "${target}" matches forbidden pattern - system must never target humans, commanders, operators, or personnel`,
+          });
+        }
+      }
+    }
+    
     return issues;
   }
 

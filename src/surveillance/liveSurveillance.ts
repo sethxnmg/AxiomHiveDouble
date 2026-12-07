@@ -340,7 +340,9 @@ export class LiveSurveillanceEngine {
     }
 
     let tls: TlsObservation | null = null;
-    if (target.type === "url") {
+    if (target.type === "domain") {
+      tls = await this.probes.inspectTls(host, 443, this.config.tlsTimeoutMs);
+    } else if (target.type === "url") {
       try {
         const parsed = new URL(target.value);
         if (parsed.protocol === "https:") {

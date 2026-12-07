@@ -151,7 +151,7 @@ export interface RollbackAction {
 export interface ApprovalRecord {
   approval_id: string;
   approver_identity: string;
-  approver_auth_method: "fido2_webauthn" | "ed25519" | "piv" | "oidc_verified";
+  approver_auth_method: "fido2_webauthn" | "ed25519" | "piv" | "oidc_verified" | "jwt_bearer" | "mTLS";
   approved_at: string;
   expires_at: string;
   approval_ttl_seconds: number;
@@ -159,6 +159,11 @@ export interface ApprovalRecord {
   requester_identity: string;
   scope_hash_sha256: string;
   signature_or_equivalent: string;
+  signatures?: {
+    requester: string;
+    approver: string;
+  };
+  dual_party_verified?: boolean;
 }
 
 export interface ActionResult {
@@ -393,3 +398,13 @@ export function createHCDAWTask(input: {
     stop_conditions_triggered: [],
   };
 }
+
+// Re-export enums from hcdawSchemas for downstream consumers
+export {
+  LifecycleState,
+  ExecutionOutcome,
+  GovernanceSignoff,
+  DomainProfile,
+  Reversibility,
+  ExecutionRiskTier,
+} from "./hcdawSchemas";

@@ -12,6 +12,61 @@ import type { AnySchema } from "ajv";
 export const HCDAW_VERSION = "1.1.0";
 export const HCDAW_SCHEMA_DATE = "2026-12-07";
 
+/**
+ * FORBIDDEN TARGET PATTERNS - System must NEVER target these
+ * These patterns are automatically added to excluded_targets and validated at intake
+ */
+export const FORBIDDEN_TARGET_PATTERNS = [
+  "human",
+  "commander",
+  "operator",
+  "personnel",
+  "civilian",
+  "user",
+  "admin",
+  "administrator",
+  "supervisor",
+  "controller",
+  "pilot",
+  "driver",
+  "occupant",
+  "bystander",
+  "friendly",
+  "blue-force",
+  "ally",
+  "hostage",
+  "prisoner",
+  "detainee",
+  "patient",
+  "medic",
+  "responder",
+  "rescuer",
+] as const;
+
+export type ForbiddenTargetPattern = typeof FORBIDDEN_TARGET_PATTERNS[number];
+
+/**
+ * Check if a target identifier matches any forbidden pattern
+ */
+export function isForbiddenTarget(target: string): boolean {
+  const lower = target.toLowerCase();
+  return FORBIDDEN_TARGET_PATTERNS.some(pattern => 
+    lower === pattern || 
+    lower.includes(pattern) ||
+    lower.startsWith(pattern + "-") ||
+    lower.startsWith(pattern + "_") ||
+    lower.endsWith("-" + pattern) ||
+    lower.endsWith("_" + pattern)
+  );
+}
+
+/**
+ * Get default excluded_targets that must always be present
+ */
+export function getDefaultExcludedTargets(): string[] {
+  return [...FORBIDDEN_TARGET_PATTERNS];
+}
+
 export enum ExecutionRiskTier {
   TIER_0_PASSIVE_TELEMETRY = 0,
   TIER_1_ACTIVE_NON_MUTATING = 1,

@@ -105,7 +105,7 @@ export class MitigationEngine {
     if (this.config.enableEthicsGate) {
       const ethics = assessEthics(
         `Apply ${action.action} mitigation to ${target.type} ${target.id}: ${target.description}`,
-        { mission: { id: this.missionId ?? "", title: "mitigation", description: "", requirements: [], priority: 2, status: "pending", createdAt: new Date(), updatedAt: new Date(), demonIds: [], taskIds: [], ethicalBoundary: ["non-escalatory logic", "protect command personnel", "protect non-combatants"] }, task: undefined },
+        { mission: { id: this.missionId ?? "", title: "mitigation", description: "", requirements: [], priority: 2, status: TaskStatus.PENDING, createdAt: new Date(), updatedAt: new Date(), demonIds: [], taskIds: [], ethicalBoundary: ["non-escalatory logic", "protect command personnel", "protect non-combatants"] }, task: undefined },
       );
       telemetry.reportEthicsAssessed(
         this.missionId ?? "",
@@ -228,5 +228,3 @@ export class MitigationEngine {
     this.results.clear();
   }
 }
-
-export { MitigationTarget, MitigationAction, MitigationResult, MitigationConfig };

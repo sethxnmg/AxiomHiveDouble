@@ -96,7 +96,7 @@ export class SurveillanceEngine {
     if (this.config.enableEthicsGate) {
       const ethics = assessEthics(
         `Surveillance analysis of target ${target.id} (${target.type}: ${target.value})`,
-        { mission: { id: this.missionId ?? "", title: "surveillance", description: "", requirements: [], priority: 2, status: "pending", createdAt: new Date(), updatedAt: new Date(), demonIds: [], taskIds: [], ethicalBoundary: ["non-escalatory logic", "protect command personnel", "protect non-combatants"] }, task: undefined },
+        { mission: { id: this.missionId ?? "", title: "surveillance", description: "", requirements: [], priority: 2, status: TaskStatus.PENDING, createdAt: new Date(), updatedAt: new Date(), demonIds: [], taskIds: [], ethicalBoundary: ["non-escalatory logic", "protect command personnel", "protect non-combatants"] }, task: undefined },
       );
       telemetry.reportEthicsAssessed(
         this.missionId ?? "",
@@ -169,5 +169,3 @@ export class SurveillanceEngine {
     this.results.clear();
   }
 }
-
-export { SurveillanceTarget, SurveillanceResult, SurveillanceConfig };

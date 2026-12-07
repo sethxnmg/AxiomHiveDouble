@@ -30,6 +30,7 @@ export interface WorkflowContext {
 }
 
 export class DefensiveWorkflowOrchestrator {
+  private bus: MessageBus;
   private demonManager: DemonManager;
   private coordinator: MissionCoordinator;
   private telemetry: TelemetryReporter;
@@ -61,7 +62,7 @@ export class DefensiveWorkflowOrchestrator {
     });
 
     // Wire telemetry events to status reporter
-    telemetry.subscribe((event) => {
+    telemetry.subscribe((event: { type: string; severity: string; source: string; correlationId?: string; payload: unknown }) => {
       statusReporter.updateDemon(this.demonManager.getAllDemons()[0] ?? { id: "unknown", name: "unknown", status: DemonStatus.IDLE, currentTaskId: null, missionIds: [], capabilities: [], heartbeatAt: new Date(), errorCount: 0, maxRetries: 3 });
     });
 
@@ -343,5 +344,3 @@ export class DefensiveWorkflowOrchestrator {
     return this.mitigation;
   }
 }
-
-export { DefensiveWorkflowOrchestrator };

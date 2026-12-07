@@ -109,6 +109,148 @@ Registers mitigation targets and actions (monitor, isolate, block, throttle,
 quarantine, alert). Applies only pre-approved, reversible, low-risk actions
 automatically; high-risk or unapproved actions require accountable review.
 
+##### 4.5.1 Source of Truth for Pre-Approved Actions
+
+The MitigationEngine does **not** maintain a hard-coded list of pre-approved
+actions. Instead, the source of truth is the **MissionObjective.ethicalBoundary**
+array, which is defined at mission creation time and validated through the
+ethics gate before any mitigation workflow begins.
+
+- Each `MissionObjective` carries an `ethicalBoundary: string[]` field listing
+  the exact action identifiers (e.g., `"action:monitor"`, `"action:throttle"`) that
+  are pre-approved for that mission.
+- During mitigation registration (`registerAction`), the engine checks:
+  - `preApproved: boolean` on the action record — if `true`, the action ID
+    **must** appear in the mission's `ethicalBoundary`; otherwise registration
+    fails with `FLAGGED` ethics verdict.
+  - `reversible: boolean` — all pre-approved actions must be reversible.
+  - `riskLevel: "low" | "medium" | "high"` — only `"low"` risk actions may be
+    pre-approved.
+- This design ensures the accountable human (mission author) explicitly
+  enumerates permitted autonomous actions per mission; the engine never
+  infers or assumes pre-approval.
+
+##### 4.5.2 High-Risk Action Workflow & Accountable Review
+
+When a mitigation action is registered with `preApproved: false` or
+`riskLevel: "medium" | "high"`, the engine follows this workflow:
+
+```text
+┌────────────────────────────────────────────────────────────────────┐
+│                    HIGH-RISK ACTION WORKFLOW                        │
+└────────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌────────────────────────────────────────────────────────────────────┐
+│ 1. registerAction() called with preApproved=false                  │
+│    or riskLevel != "low"                                            │
+└────────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌────────────────────────────────────────────────────────────────────┐
+│ 2. Ethics gate: assessEthics(action.description)                   │
+│    → If BLOCKED: action rejected, telemetry emitted, STOP          │
+│    → If FLAGGED/ALIGNED: proceed                                   │
+└────────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌────────────────────────────────────────────────────────────────────┐
+│ 3. Engine sets action.state = "pending_review"                     │
+│    Emits telemetry: mitigation.review_requested                    │
+│    Publishes to MessageBus topic: "mitigation.review.required"     │
+│      payload: { actionId, targetId, riskLevel, description,        │
+│                 missionId, requestedBy, timestamp }                │
+└────────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌────────────────────────────────────────────────────────────────────┐
+│ 4. Accountable reviewer (human or automated policy agent)          │
+│    subscribes to "mitigation.review.required"                      │
+│    Performs review:                                                │
+│      - Verify mission authorization scope                          │
+│      - Confirm action reversibility and blast radius               │
+│      - Check for conflicting active mitigations                    │
+│      - Approve or deny with rationale                              │
+└────────────────────────────────────────────────────────────────────┘
+                              │
+                    ┌───────────┴───────────┐
+                    ▼                       ▼
+            ┌─────────────┐           ┌─────────────┐
+            │  APPROVED   │           │    DENIED   │
+            └─────────────┘           └─────────────┘
+                    │                       │
+                    ▼                       ▼
+        ┌─────────────────────┐   ┌─────────────────────┐
+        │ action.state =      │   │ action.state =      │
+        │ "approved"          │   │ "denied"            │
+        │ Telemetry:          │   │ Telemetry:          │
+        │ mitigation.approved │   │ mitigation.denied   │
+        │ MissionCoordinator  │   │ MissionCoordinator  │
+        │ records decision    │   │ records decision    │
+        └─────────────────────┘   └─────────────────────┘
+                    │                       │
+                    └───────────┬───────────┘
+                                ▼
+              ┌─────────────────────────────────────┐
+              │ 5. If APPROVED:                     │
+              │    - MissionCoordinator creates a   │
+              │      Task with status RUNNING       │
+              │    - DemonManager assigns to        │
+              │      Mitigation Demon               │
+              │    - MessageBus publishes command   │
+              │    - On completion: action.state =  │
+              │      "executed"                     │
+              └─────────────────────────────────────┘
+```
+
+**State Persistence:**
+
+- The `MissionCoordinator` is the system of record for review decisions.
+  Each review creates a `Task` with `type: "mitigation_review"` and result
+  `{ decision: "approved" | "denied", rationale: string, reviewerId }`.
+- The `MessageBus` topic `"mitigation.review.required"` provides the
+  real-time trigger; the `MissionCoordinator` provides durable state.
+- `TelemetryReporter` emits `mitigation.review_requested`,
+  `mitigation.approved`, `mitigation.denied`, and `mitigation.executed`
+  events with full correlation IDs for audit trail.
+
+##### 4.5.3 Autonomous-to-Manual Transition Logic
+
+The transition from autonomous execution to manual approval is governed by
+a deterministic decision matrix evaluated at `registerAction()` time:
+
+| Condition | Outcome | Next State |
+| --- | --- | --- |
+| `preApproved === true` AND `riskLevel === "low"` AND `reversible === true` AND action ID ∈ `MissionObjective.ethicalBoundary` | **AUTONOMOUS** | `executed` (immediate) |
+| `preApproved === true` BUT `riskLevel !== "low"` | **BLOCKED → REVIEW** | `pending_review` (pre-approval invalid for non-low risk) |
+| `preApproved === false` | **REVIEW REQUIRED** | `pending_review` |
+| `reversible === false` | **BLOCKED → REVIEW** | `pending_review` (irreversible actions never autonomous) |
+| Ethics verdict `BLOCKED` | **BLOCKED** | `rejected` (no review path) |
+| Ethics verdict `FLAGGED` | **REVIEW REQUIRED** | `pending_review` (even if pre-approved) |
+
+**Key invariants:**
+
+- No action executes without passing the ethics gate.
+- `FLAGGED` ethics verdict **always** escalates to review, even for
+  pre-approved actions.
+- Irreversible actions (`reversible === false`) **never** execute
+  autonomously, regardless of pre-approval or risk level.
+- The `MissionObjective.ethicalBoundary` is the **sole** authority for
+  what constitutes a pre-approved action; the engine does not infer.
+
+##### 4.5.4 Safety Mechanisms Summary
+
+| Mechanism | Implementation |
+| --- | --- |
+| Pre-approval source | `MissionObjective.ethicalBoundary` (mission-scoped, human-authored) |
+| Ethics gate | `assessEthics()` on every action description before registration |
+| Risk gating | `riskLevel` field + `preApproved` flag; only low-risk + pre-approved = autonomous |
+| Reversibility enforcement | `reversible: true` required for autonomous; `false` forces review |
+| Review trigger | `MessageBus` topic `"mitigation.review.required"` + `TelemetryReporter` event |
+| Decision persistence | `MissionCoordinator` creates review `Task` with decision record |
+| Audit trail | Full correlation IDs across telemetry, bus messages, and task records |
+| Fail-closed | Any error/uncertainty → `pending_review` or `rejected`; never autonomous |
+
 #### TelemetryReporter
 
 Central event bus for system telemetry. Emits typed events (demon, task, mission,

@@ -9,6 +9,7 @@ import {
 export class MissionCoordinator {
   private missions: Map<MissionId, MissionObjective> = new Map();
   private tasks: Map<TaskId, Task> = new Map();
+  private mitigationApprovalRequests: Map<string, MitigationApprovalRequest> = new Map;
 
   createMission(mission: Omit<MissionObjective, "status" | "createdAt" | "updatedAt">): MissionObjective {
     const now = new Date();
@@ -116,6 +117,48 @@ export class MissionCoordinator {
       mission.updatedAt = new Date();
       this.missions.set(missionId, mission);
     }
+  }
+
+  /** Create a new mitigation approval request */
+  createMitigationApprovalRequest(request: Omit<MitigationApprovalRequest, "id" | "requestedAt" | "status">): MitigationApprovalRequest {
+    const id = `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    const now = new Date();
+    const m: MitigationApprovalRequest = {
+      id,
+      missionId: request.missionId,
+      targetId: request.targetId,
+      actionId: request.actionId,
+      reason: request.reason,
+      requestedAt: now,
+      status: "pending",
+    };
+    this.mitigationApprovalRequests.set(id, m);
+    return m;
+  }
+
+  /** Get a mitigation approval request by ID */
+  getMitigationApprovalRequest(requestId: string): MitigationApprovalRequest | undefined {
+    return this.mitigationApprovalRequests.get(requestId);
+  }
+
+  /** Update the status of a mitigation approval request */
+  updateMitigationApprovalRequestStatus(requestId: string, status: MitigationApprovalRequest["status"]): MitigationApprovalRequest | undefined {
+    const request = this.mitigationApprovalRequests.get(requestId);
+    if (!request) return undefined;
+    request.status = status;
+    this.mitigationApprovalRequests.set(requestId, request);
+    return request;
+  }
+
+  /** Get all approval requests for a mission */
+  getMitigationApprovalRequestsForMission(missionId: MissionId): MitigationApprovalRequest[] {
+    return [...this.mitigationApprovalRequests.values()].filter((r) => r.missionId === missionId);
+  }
+
+  /** Complete a mission and clean up approval requests */
+  completeMissionWithCleanup(missionId: MissionId): void {
+    this.completeMission(missionId);
+    // Could optionally clean up or preserve approval requests based on requirements
   }
 }
 

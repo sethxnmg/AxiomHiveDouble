@@ -122,3 +122,20 @@ export interface AlignmentReport {
   violations: string[];
   timestamp: Date;
 }
+
+/** Request for mitigation accountable review */
+export interface MitigationApprovalRequest {
+  id: string;
+  missionId: MissionId;
+  targetId: string;
+  actionId: string;
+  reason: string;
+  requestedAt: Date;
+  status: "pending" | "approved" | "rejected";
+}
+
+/** Verdict for mitigation review */
+export enum MitigationReviewVerdict {
+  APPROVED = "approved",
+  REJECTED = "rejected",
+}

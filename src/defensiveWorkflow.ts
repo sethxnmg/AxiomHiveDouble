@@ -15,6 +15,7 @@ import {
 import { MissionCoordinator } from "./missionCoordinator";
 import { MessageBus } from "./messageBus";
 import { assessEthics, isNonEscalatory, DEFAULT_ETHICAL_BOUNDARIES } from "./ethics";
+import { MitigationReviewVerdict } from "./types";
 import { verifyResponse } from "./guardrails";
 import { TelemetryReporter } from "./telemetry/telemetryReporter";
 import { statusReporter } from "./statusReporter/statusDashboard";
@@ -64,6 +65,22 @@ export class DefensiveWorkflowOrchestrator {
     // Wire telemetry events to status reporter
     telemetry.subscribe((event: { type: string; severity: string; source: string; correlationId?: string; payload: unknown }) => {
       statusReporter.updateDemon(this.demonManager.getAllDemons()[0] ?? { id: "unknown", name: "unknown", status: DemonStatus.IDLE, currentTaskId: null, missionIds: [], capabilities: [], heartbeatAt: new Date(), errorCount: 0, maxRetries: 3 });
+    });
+
+    // Wire MessageBus topics for accountable review workflow
+    // Subscribe to mitigation review requests
+    this.bus.subscribe("mitigation_review", (message: any) => {
+      const { requestId, missionId, targetId, actionId, verdict, reviewerId } = message.payload;
+      this.handleMitigationReviewResponse(requestId, missionId, targetId, actionId, verdict, reviewerId);
+    });
+
+    // Subscribe to broadcast for review responses from accountable reviewers
+    this.bus.subscribeBroadcast((message: any) => {
+      const { type, payload } = message;
+      if (type === "mitigation_review_response") {
+        const { requestId, missionId, targetId, actionId, verdict, reviewerId } = payload;
+        this.handleMitigationReviewResponse(requestId, missionId, targetId, actionId, verdict, reviewerId);
+      }
     });
 
     // Wire bus events to telemetry
@@ -342,5 +359,39 @@ export class DefensiveWorkflowOrchestrator {
 
   getMitigationEngine(): MitigationEngine {
     return this.mitigation;
+  }
+
+  /** Handle mitigation review response from accountable reviewer */
+  private handleMitigationReviewResponse(
+    requestId: string,
+    missionId: string,
+    targetId: string,
+    actionId: string,
+    verdict: string,
+    reviewerId: string
+  ): void {
+    const reviewVerdict = verdict === "approve"
+      ? MitigationReviewVerdict.APPROVED
+      : MitigationReviewVerdict.REJECTED;
+
+    // Update the target approval status based on review verdict
+    if (reviewVerdict === MitigationReviewVerdict.APPROVED) {
+      // Find the target and mark it as approved
+      const target = this.mitigation.getTarget(targetId);
+      if (target) {
+        target.approved = true;
+        this.mitigation.registerTarget(target); // Re-register to update
+        this.telemetry.reportMitigationApproved(targetId, actionId, true, this.missionId);
+      }
+    } else {
+      // Review rejected - block the action
+      this.telemetry.reportMitigationBlocked(targetId, actionId, "review rejected by accountable reviewer", this.missionId);
+    }
+
+    // Update the approval request status in the coordinator
+    this.coordinator.updateMitigationApprovalRequestStatus(requestId, reviewVerdict === MitigationReviewVerdict.APPROVED ? "approved" : "rejected");
+
+    // Emit telemetry event for the review outcome
+    this.telemetry.reportMitigationReviewOutcome(targetId, actionId, reviewVerdict, this.missionId);
   }
 }

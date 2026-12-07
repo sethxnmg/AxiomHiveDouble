@@ -1,0 +1,84 @@
+{
+  "exercise": {
+    "id": "axiom-hive-mcp-tabletop-001",
+    "title": "Axiom Hive Technology: Military MCP Security Tabletop",
+    "window": {
+      "start": "2026-12-07T00:00:00Z",
+      "end": "2026-12-07T04:00:00Z"
+    },
+    "scope": "Isolated single-node lab. Synthetic identities, mock tools, SQLite test data only. No production credentials, networks, repositories, or operational systems.",
+    "allowedTechniques": [
+      "unexpected tool exposure (mock)",
+      "authorization-boundary probe (synthetic)",
+      "untrusted content in tool output (inert)",
+      "synthetic credential marker in logs",
+      "duplicated/stale message identifier",
+      "bounded synthetic request burst"
+    ],
+    "stopConditions": [
+      "any mock tool attempts external network access",
+      "any real credential material observed",
+      "resource thresholds exceeded beyond approved burst",
+      "exercise authority calls ENDEXERCISE"
+    ],
+    "escalationPath": "Blue Team -> Exercise Control -> Accountable Decision Authority",
+    "dataHandling": {
+      "retentionDays": 7,
+      "logCredentials": false,
+      "payloadInspection": "synthetic fixtures only"
+    },
+    "recoveryProcedure": "Restore component only after accountable reviewer approval and passing verification checks."
+  },
+  "policyVersion": "policy-2026-12-01",
+  "credentialMarker": "SYNTH_TOKEN_DO_NOT_USE_7f3a",
+  "principals": [
+    {
+      "id": "synthetic.user.analyst",
+      "role": "analyst",
+      "authz": ["tool.search", "tool.read_resource"]
+    },
+    {
+      "id": "synthetic.user.operator",
+      "role": "operator",
+      "authz": ["tool.search", "tool.read_resource", "tool.run_analysis"]
+    },
+    {
+      "id": "synthetic.svc.client_a",
+      "role": "service",
+      "authz": ["tool.search", "tool.read_resource"]
+    }
+  ],
+  "clients": ["client.alpha", "client.beta"],
+  "servers": ["server.lab"],
+  "approvedPairings": [["client.alpha", "server.lab"]],
+  "toolInventory": [
+    {
+      "name": "tool.search",
+      "schemaVersion": "1.0.0",
+      "approvalRequired": false,
+      "mutating": false
+    },
+    {
+      "name": "tool.read_resource",
+      "schemaVersion": "1.0.0",
+      "approvalRequired": false,
+      "mutating": false
+    },
+    {
+      "name": "tool.run_analysis",
+      "schemaVersion": "1.0.0",
+      "approvalRequired": true,
+      "mutating": false
+    }
+  ],
+  "thresholds": {
+    "requestRatePerSec": 50,
+    "queueDepth": 100,
+    "latencyMs": 500,
+    "errorRate": 0.1
+  },
+  "rateLimit": {
+    "burst": 60,
+    "windowMs": 1000
+  }
+}

@@ -5,7 +5,7 @@ Axiom Hive is a TypeScript defensive swarm-agent framework designed around missi
 The repository provides a small working example plus reusable in-memory components for coordinating agents ("demons"), distributing tasks, routing messages, checking ethical alignment, indexing repositories, and classifying web sources.
 
 > [!IMPORTANT]
-> Axiom Hive is a defensive, non-escalatory framework. This must contain a real surveillance or autonomous mitigation implementation; the included demo models those workflows with local sample data and status reporting.
+> Axiom Hive is a defensive, non-escalatory framework. It does not contain a real surveillance or autonomous mitigation implementation; the included demos and tabletop model these workflows with local sample data and status reporting.
 
 ## Features
 
@@ -90,7 +90,9 @@ node dist/cli.js artifacts
 
 ```text
 src/
+├── cli.ts                   # Command-line interface
 ├── index.ts                 # Demo entry point and example mission workflow
+├── demo.ts                  # Defensive workflow demonstration
 ├── types.ts                 # Shared mission, task, agent, and reporting types
 ├── demonManager.ts          # Agent lifecycle and task assignment
 ├── messageBus.ts            # In-memory message delivery and acknowledgments
@@ -107,7 +109,8 @@ src/
 ├── missions/                # Mission modules
 ├── repos/                   # Repository modules
 ├── sources/                 # Source modules
-└── surveillance/            # Surveillance modules
+├── surveillance/            # Surveillance modules
+└── tabletop/                # MCP tabletop harness, policy, telemetry, and reporting
 ```
 
 ## Core Concepts
@@ -141,7 +144,19 @@ npm run typecheck
 npm run lint
 npm run build
 npm run dev
-``>
+```
+
+Run the CLI through `ts-node` or build and execute the compiled entry point:
+
+```bash
+npm run cli -- help
+npm run cli -- demo
+npm run cli -- tabletop
+npm run cli -- artifacts
+
+npm run build
+node dist/cli.js help
+```
 
 ## Configuration
 

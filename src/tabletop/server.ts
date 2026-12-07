@@ -96,7 +96,7 @@ export class MockMcpServer {
   }
 
   handle(req: McpRequest): McpResponse {
-    const { telemetry, store } = this.opts;
+    const { telemetry } = this.opts;
 
     if (!this.withinRateLimit()) {
       telemetry.log({

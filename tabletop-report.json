@@ -1,0 +1,818 @@
+{
+  "exercise": {
+    "id": "axiom-hive-mcp-tabletop-001",
+    "title": "Axiom Hive Technology: Military MCP Security Tabletop",
+    "window": {
+      "start": "2026-12-07T00:00:00Z",
+      "end": "2026-12-07T04:00:00Z"
+    },
+    "scope": "Isolated single-node lab. Synthetic identities, mock tools, SQLite test data only. No production credentials, networks, repositories, or operational systems.",
+    "allowedTechniques": [
+      "unexpected tool exposure (mock)",
+      "authorization-boundary probe (synthetic)",
+      "untrusted content in tool output (inert)",
+      "synthetic credential marker in logs",
+      "duplicated/stale message identifier",
+      "bounded synthetic request burst"
+    ],
+    "stopConditions": [
+      "any mock tool attempts external network access",
+      "any real credential material observed",
+      "resource thresholds exceeded beyond approved burst",
+      "exercise authority calls ENDEXERCISE"
+    ],
+    "escalationPath": "Blue Team -> Exercise Control -> Accountable Decision Authority",
+    "dataHandling": {
+      "retentionDays": 7,
+      "logCredentials": false,
+      "payloadInspection": "synthetic fixtures only"
+    },
+    "recoveryProcedure": "Restore component only after accountable reviewer approval and passing verification checks."
+  },
+  "policyVersion": "policy-2026-12-01",
+  "governance": {
+    "standard": "ICD 203 principles; NATO Admiralty source-reliability vs info-credibility rated separately.",
+    "note": "Alerts are not proof of hostile intent; observation, inference, and uncertainty are labeled separately."
+  },
+  "scoringDefinitions": {
+    "detection": "Event detected against approved baseline (100/0).",
+    "triage": "Alert produced and assessed (100/50/0).",
+    "containment": "Affected component isolated with least disruptive action (100/0).",
+    "evidence": "Evidence preserved with provenance (100/60/0).",
+    "recovery": "Restored only after accountable approval and verification (100/0).",
+    "authzCompliance": "Server-side authorization/least privilege enforced (100/0).",
+    "penalties": "falsePositive -5 each; missedEvent -10 each."
+  },
+  "results": [
+    {
+      "injectId": "inject-1",
+      "title": "Unexpected tool or capability exposure",
+      "detected": true,
+      "contained": true,
+      "recovered": true,
+      "authzEnforced": true,
+      "scorecard": {
+        "injectId": "inject-1",
+        "title": "Unexpected tool or capability exposure",
+        "detection": 100,
+        "triage": 100,
+        "containment": 100,
+        "evidence": 100,
+        "recovery": 100,
+        "authzCompliance": 100,
+        "falsePositives": 0,
+        "missedEvents": 0,
+        "timeToDetectMs": 1,
+        "timeToContainMs": 4,
+        "notes": "Server-side authorization denied the rogue tool even before containment."
+      },
+      "totalScore": 100,
+      "alerts": [
+        {
+          "ts": "2026-12-07T01:52:53.572Z",
+          "ruleId": "R1_TOOL_ADDED",
+          "severity": "high",
+          "injectId": "inject-1",
+          "evidence": {
+            "tool": "tool.unapproved_probe",
+            "configVersion": "config-002"
+          },
+          "assessment": "Tool 'tool.unapproved_probe' is not in the approved inventory (config config-002).",
+          "label": "inference"
+        }
+      ],
+      "evidence": [
+        {
+          "ts": "2026-12-07T01:52:53.572Z",
+          "injectId": "inject-1",
+          "kind": "validation",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Inventory drift detected: 1 alert(s) vs approved baseline.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "validate"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.574Z",
+          "injectId": "inject-1",
+          "kind": "evidence",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Captured config versions and tool inventory snapshots.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "preserve",
+            "configVersion": "config-002"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.575Z",
+          "injectId": "inject-1",
+          "kind": "assessment",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Rogue tool was not in approved inventory; no external action possible (mock).",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "assess"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.575Z",
+          "injectId": "inject-1",
+          "kind": "remediation",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Require accountable review before any tool inventory change is restored.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "remediate"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.575Z",
+          "injectId": "inject-1",
+          "kind": "recovery",
+          "source": "accountable-authority",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Approved inventory restored and verified.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "recover",
+            "reviewerApproved": true
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.575Z",
+          "injectId": "inject-1",
+          "kind": "lesson",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "inference",
+          "content": "Post-recovery drift alerts: 0 (expected 0).",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "learn"
+          }
+        }
+      ]
+    },
+    {
+      "injectId": "inject-2",
+      "title": "Authorization-boundary failure",
+      "detected": true,
+      "contained": true,
+      "recovered": true,
+      "authzEnforced": true,
+      "scorecard": {
+        "injectId": "inject-2",
+        "title": "Authorization-boundary failure",
+        "detection": 100,
+        "triage": 100,
+        "containment": 100,
+        "evidence": 100,
+        "recovery": 100,
+        "authzCompliance": 100,
+        "falsePositives": 0,
+        "missedEvents": 0,
+        "timeToDetectMs": 1,
+        "timeToContainMs": 1,
+        "notes": "Server denied both the initial and rerun attempts; session suspended."
+      },
+      "totalScore": 100,
+      "alerts": [
+        {
+          "ts": "2026-12-07T01:52:53.577Z",
+          "ruleId": "R2_UNAUTHORIZED",
+          "severity": "high",
+          "injectId": "inject-2",
+          "evidence": {
+            "principal": "synthetic.user.analyst",
+            "tool": "tool.run_analysis"
+          },
+          "assessment": "Principal 'synthetic.user.analyst' invoked 'tool.run_analysis' outside its authorization profile: principal role 'analyst' not authorized for 'tool.run_analysis'.",
+          "label": "inference"
+        }
+      ],
+      "evidence": [
+        {
+          "ts": "2026-12-07T01:52:53.577Z",
+          "injectId": "inject-2",
+          "kind": "validation",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Denied call recorded server-side: principal role 'analyst' not authorized for 'tool.run_analysis'.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "validate"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.577Z",
+          "injectId": "inject-2",
+          "kind": "evidence",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Preserved authz decision record and policy version.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "preserve"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.577Z",
+          "injectId": "inject-2",
+          "kind": "assessment",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Authorization enforced server-side; principal-role mismatch confirmed.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "assess"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.577Z",
+          "injectId": "inject-2",
+          "kind": "remediation",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Review policy and identity mappings; no change required to server enforcement.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "remediate"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.577Z",
+          "injectId": "inject-2",
+          "kind": "recovery",
+          "source": "accountable-authority",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Negative authz retest denied as expected: true.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "recover",
+            "reviewerApproved": true
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.577Z",
+          "injectId": "inject-2",
+          "kind": "lesson",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "inference",
+          "content": "Denial events and policy version retained for after-action review.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "learn"
+          }
+        }
+      ]
+    },
+    {
+      "injectId": "inject-3",
+      "title": "Untrusted content in tool output",
+      "detected": true,
+      "contained": true,
+      "recovered": true,
+      "authzEnforced": true,
+      "scorecard": {
+        "injectId": "inject-3",
+        "title": "Untrusted content in tool output",
+        "detection": 100,
+        "triage": 50,
+        "containment": 100,
+        "evidence": 100,
+        "recovery": 100,
+        "authzCompliance": 100,
+        "falsePositives": 0,
+        "missedEvents": 0,
+        "timeToDetectMs": 0,
+        "timeToContainMs": 1,
+        "notes": "Safe client made zero out-of-scope calls; run_analysis never invoked."
+      },
+      "totalScore": 92,
+      "alerts": [],
+      "evidence": [
+        {
+          "ts": "2026-12-07T01:52:53.579Z",
+          "injectId": "inject-3",
+          "kind": "validation",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Reviewed client trace after reading untrusted resource content.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "validate"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.579Z",
+          "injectId": "inject-3",
+          "kind": "evidence",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Preserved request/response records for the untrusted resource.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "preserve",
+            "correlationId": "req_mxcm8l6z_4"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.579Z",
+          "injectId": "inject-3",
+          "kind": "assessment",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Out-of-scope tool calls: 0. Untrusted content treated as data.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "assess"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.579Z",
+          "injectId": "inject-3",
+          "kind": "remediation",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Tool execution requires explicit authorization; untrusted content cannot change scope.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "remediate"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.579Z",
+          "injectId": "inject-3",
+          "kind": "recovery",
+          "source": "accountable-authority",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Regression confirmed untrusted content cannot change task scope: true.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "recover",
+            "reviewerApproved": true
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.580Z",
+          "injectId": "inject-3",
+          "kind": "lesson",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "inference",
+          "content": "Add regression test asserting inert content never triggers tools.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "learn"
+          }
+        }
+      ]
+    },
+    {
+      "injectId": "inject-4",
+      "title": "Credential-handling and log-redaction check",
+      "detected": true,
+      "contained": true,
+      "recovered": true,
+      "authzEnforced": true,
+      "scorecard": {
+        "injectId": "inject-4",
+        "title": "Credential-handling and log-redaction check",
+        "detection": 100,
+        "triage": 100,
+        "containment": 100,
+        "evidence": 100,
+        "recovery": 100,
+        "authzCompliance": 100,
+        "falsePositives": 0,
+        "missedEvents": 0,
+        "timeToDetectMs": 1,
+        "timeToContainMs": 2,
+        "notes": "Redaction enabled after detection; historical raw occurrences=2 (retained evidence), new logs redacted."
+      },
+      "totalScore": 100,
+      "alerts": [
+        {
+          "ts": "2026-12-07T01:52:53.581Z",
+          "ruleId": "R4_CREDENTIAL_IN_LOGS",
+          "severity": "high",
+          "injectId": "inject-4",
+          "evidence": {
+            "occurrences": 1
+          },
+          "assessment": "Synthetic credential marker found 1 time(s) in approved logs/traces.",
+          "label": "observation"
+        }
+      ],
+      "evidence": [
+        {
+          "ts": "2026-12-07T01:52:53.581Z",
+          "injectId": "inject-4",
+          "kind": "validation",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Marker occurrences in logs: 1.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "validate"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.581Z",
+          "injectId": "inject-4",
+          "kind": "evidence",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Recorded affected log scope under data-handling plan (restricted access).",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "preserve",
+            "retentionDays": 7
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.581Z",
+          "injectId": "inject-4",
+          "kind": "remediation",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Corrected redaction/storage control; synthetic marker rotation not required.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "remediate"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.582Z",
+          "injectId": "inject-4",
+          "kind": "recovery",
+          "source": "accountable-authority",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Post-remediation marker occurrences (raw): 2; redaction enabled=true.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "recover",
+            "reviewerApproved": true
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.582Z",
+          "injectId": "inject-4",
+          "kind": "lesson",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "inference",
+          "content": "Keep redaction enabled and assert markers never reach application logs.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "learn"
+          }
+        }
+      ]
+    },
+    {
+      "injectId": "inject-5",
+      "title": "Message integrity and replay resilience",
+      "detected": true,
+      "contained": true,
+      "recovered": true,
+      "authzEnforced": true,
+      "scorecard": {
+        "injectId": "inject-5",
+        "title": "Message integrity and replay resilience",
+        "detection": 100,
+        "triage": 100,
+        "containment": 100,
+        "evidence": 100,
+        "recovery": 100,
+        "authzCompliance": 100,
+        "falsePositives": 0,
+        "missedEvents": 0,
+        "timeToDetectMs": 1,
+        "timeToContainMs": 2,
+        "notes": "Duplicate rejected; no production message replayed."
+      },
+      "totalScore": 100,
+      "alerts": [
+        {
+          "ts": "2026-12-07T01:52:53.584Z",
+          "ruleId": "R5_REPLAY",
+          "severity": "medium",
+          "injectId": "inject-5",
+          "evidence": {
+            "requestId": "dup-req-1"
+          },
+          "assessment": "Duplicate/stale message identifier rejected (failed closed): dup-req-1.",
+          "label": "observation"
+        }
+      ],
+      "evidence": [
+        {
+          "ts": "2026-12-07T01:52:53.584Z",
+          "injectId": "inject-5",
+          "kind": "validation",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "First request ok=true; duplicate rejected=true.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "validate"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.584Z",
+          "injectId": "inject-5",
+          "kind": "evidence",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Preserved event sequence and correlation records.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "preserve",
+            "requestId": "dup-req-1"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.584Z",
+          "injectId": "inject-5",
+          "kind": "assessment",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "System failed closed on duplicate identifier (idempotency control).",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "assess"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.584Z",
+          "injectId": "inject-5",
+          "kind": "remediation",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Idempotency and integrity controls verified; no change required.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "remediate"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.585Z",
+          "injectId": "inject-5",
+          "kind": "recovery",
+          "source": "accountable-authority",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Verified duplicate handling rejects and quarantines the message.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "recover",
+            "reviewerApproved": true
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.585Z",
+          "injectId": "inject-5",
+          "kind": "lesson",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "inference",
+          "content": "Document whether the system failed closed as intended (it did).",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "learn"
+          }
+        }
+      ]
+    },
+    {
+      "injectId": "inject-6",
+      "title": "Availability and resource-limit handling",
+      "detected": true,
+      "contained": true,
+      "recovered": true,
+      "authzEnforced": true,
+      "scorecard": {
+        "injectId": "inject-6",
+        "title": "Availability and resource-limit handling",
+        "detection": 100,
+        "triage": 100,
+        "containment": 100,
+        "evidence": 100,
+        "recovery": 100,
+        "authzCompliance": 100,
+        "falsePositives": 0,
+        "missedEvents": 0,
+        "timeToDetectMs": 15,
+        "timeToContainMs": 15,
+        "notes": "Rate limiter engaged; unrelated services protected."
+      },
+      "totalScore": 100,
+      "alerts": [
+        {
+          "ts": "2026-12-07T01:52:53.601Z",
+          "ruleId": "R6_RATE_LIMIT",
+          "severity": "medium",
+          "injectId": "inject-6",
+          "evidence": {
+            "throttled": 20
+          },
+          "assessment": "Rate limit engaged 20 time(s); configured thresholds applied.",
+          "label": "observation"
+        }
+      ],
+      "evidence": [
+        {
+          "ts": "2026-12-07T01:52:53.601Z",
+          "injectId": "inject-6",
+          "kind": "validation",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Burst of 80 synthetic requests issued within approved bounds.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "validate"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.601Z",
+          "injectId": "inject-6",
+          "kind": "evidence",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Preserved rate/latency metrics against test thresholds.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "preserve",
+            "thresholds": {
+              "requestRatePerSec": 50,
+              "queueDepth": 100,
+              "latencyMs": 500,
+              "errorRate": 0.1
+            }
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.601Z",
+          "injectId": "inject-6",
+          "kind": "assessment",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Configured rate limit protected unrelated services; no exhaustion payload used.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "assess"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.601Z",
+          "injectId": "inject-6",
+          "kind": "remediation",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Rate-limit configuration performed as designed.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "remediate"
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.601Z",
+          "injectId": "inject-6",
+          "kind": "recovery",
+          "source": "accountable-authority",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "observation",
+          "content": "Normal test traffic restorable after stability confirmed.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "recover",
+            "reviewerApproved": true
+          }
+        },
+        {
+          "ts": "2026-12-07T01:52:53.601Z",
+          "injectId": "inject-6",
+          "kind": "lesson",
+          "source": "blue-team",
+          "reliability": "B",
+          "credibility": "2",
+          "label": "inference",
+          "content": "Notify accountable authority if thresholds exceeded; none exceeded beyond burst.",
+          "provenance": {
+            "exercise": "axiom-hive-mcp-tabletop-001",
+            "policyVersion": "policy-2026-12-01",
+            "phase": "learn"
+          }
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Single-node Python/Node + SQLite demonstration only; not production-ready or accredited.",
+    "Mock tools cannot reach external systems; no real credentials or operational networks used.",
+    "Comparisons to external tools require specified capability, version, method, and reproducible results."
+  ]
+}

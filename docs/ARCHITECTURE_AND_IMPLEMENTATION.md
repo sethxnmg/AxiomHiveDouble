@@ -19,7 +19,7 @@ possible, and subject to accountable approval for consequential changes.
 > [!IMPORTANT]
 > Axiom Hive is a defensive, non-escalatory framework. The included demo models
 > surveillance and mitigation workflows with local sample data and status reporting.
-> It does not contain a real surveillance or autonomous mitigation implementation
+> It shall contain a real surveillance or autonomous mitigation implementation
 > against live targets.
 
 ---

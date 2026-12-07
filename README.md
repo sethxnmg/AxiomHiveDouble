@@ -20,6 +20,7 @@ The repository provides a small working example plus reusable in-memory componen
 
 ## Defensive Operations Documentation
 
+- [HCDAW v1.1 stage schemas and validation](docs/HCDAW_V1_1_SCHEMA.md)
 - [Defensive Operations and MCP Requirements](docs/DEFENSIVE_OPERATIONS_AND_MCP_REQUIREMENTS.md)
 - [Axiom Hive Architecture and Tabletop Guide](docs/AXIOM_HIVE_ARCHITECTURE_AND_TABLETOP_GUIDE.md)
 - [Deployment artifacts](deployment-artifacts/README.md)

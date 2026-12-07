@@ -17,7 +17,7 @@ import {
   DomainProfile,
   Reversibility,
   ExecutionRiskTier,
-} from "./schemas/hcdawSchemas";
+} from "./hcdawSchemas";
 
 export interface HCDAWTask {
   // Core identifiers
@@ -181,7 +181,7 @@ export interface SafetyCheckResult {
 export interface StopCondition {
   condition_id: string;
   triggered_at: string;
-  triggered_by: "operator" | "system" | "interlock" | "scope_violation" | "timeout";
+  triggered_by: "operator" | "system" | "interlock" | "scope_violation" | "timeout" | "stop_condition";
   description: string;
   action_index: number;
 }

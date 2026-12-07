@@ -15,7 +15,8 @@
     "tabletop": "ts-node src/tabletop/runner.ts",
     "artifacts": "ts-node src/tabletop/artifacts.ts",
     "lint": "eslint src --ext .ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --require ts-node/register --test tests/hcdawSchemas.test.ts"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",

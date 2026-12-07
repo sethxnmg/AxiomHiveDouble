@@ -10,7 +10,7 @@
  * Tier 3: Non-Reversible or Safety-Critical Operations
  */
 
-import { ExecutionRiskTier, Reversibility, DomainProfile } from "./schemas/hcdawSchemas";
+import { ExecutionRiskTier, Reversibility, DomainProfile } from "../schemas/hcdawSchemas";
 
 export interface ToolInvocation {
   tool_id: string;

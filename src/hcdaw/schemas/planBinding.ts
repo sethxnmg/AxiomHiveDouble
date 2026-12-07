@@ -13,7 +13,8 @@ import type {
   ProposedAction,
   RecoveryPlan,
   AcceptanceCriteria,
-} from "./schemas/hcdawSchemas";
+  Reversibility,
+} from "./hcdawSchemas";
 
 export interface PlanBindingInput {
   task_id: string;
@@ -219,7 +220,7 @@ export const VALIDATION_VECTOR: PlanBindingInput = {
         command: "move_to_home",
         speed_mm_s: 250,
       },
-      reversibility: "reversible",
+      reversibility: Reversibility.REVERSIBLE,
       mapped_rollback_action_id: "RB-01",
       approval_gate_before: true,
       approval_gate_after: false,
@@ -237,7 +238,7 @@ export const VALIDATION_VECTOR: PlanBindingInput = {
           tool: "ros2_safety_bridge",
           command: "category1_safestop",
         },
-        reversibility: "reversible",
+        reversibility: Reversibility.REVERSIBLE,
         mapped_action_id: "ACT-01",
       },
     ],

@@ -1,6 +1,6 @@
 # Axiom Hive — Technical Architecture & Implementation Guide
 
-**Defensive, Non-Escalatory Swarm-Agent Framework**
+## Defensive, Non-Escalatory Swarm-Agent Framework
 
 ---
 
@@ -29,7 +29,7 @@ possible, and subject to accountable approval for consequential changes.
 ### 2.1 Core Design Principles
 
 | Principle | Description |
-|---|---|
+| --- | --- |
 | **Defensive-only** | All actions are protective, observatory, or non-escalatory. No offensive capability. |
 | **Ethics-first** | Every mission, task, and response is assessed against ethical boundaries before execution. |
 | **Non-escalatory** | Guardrails detect and block commander-style authority language; responses are supportive, not directive. |
@@ -39,7 +39,7 @@ possible, and subject to accountable approval for consequential changes.
 
 ### 2.2 System Architecture (Layers)
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │  Application Layer (Demo / Orchestrator)                    │
 │  └─ defensiveWorkflow.ts  — end-to-end surveillance + mitigation   │
@@ -72,43 +72,52 @@ possible, and subject to accountable approval for consequential changes.
 ### 2.3 Component Responsibilities
 
 #### MissionCoordinator
+
 Creates missions, assigns demons, manages task lifecycle (pending → running →
 completed/failed/blocked), and validates task-to-mission ownership.
 
 #### DemonManager
+
 Spawns demon processes with capabilities, heartbeat tracking, stale-demon
 recovery, error counting, retry limits, and fail-state transition.
 
 #### MessageBus
+
 Publishes command/status/result/alert/heartbeat messages with acknowledgment,
 retry, and dead-letter handling. Supports point-to-point and broadcast delivery.
 
 #### Ethics
+
 Assesses input text against supportive/harmful keyword lists and mission ethical
 boundaries. Returns ALIGNED / FLAGGED / BLOCKED verdicts with escalation risk
 scores and recommended actions.
 
 #### Guardrails
+
 Detects commander-style authority phrases ("i command you", "obey my orders")
 and unsupportive commentary, sanitizes them, and provides iterative verification.
 
 #### SurveillanceEngine
+
 Registers local sample targets (IP, domain, file hash, etc.), runs passive
 observation analysis through the ethics gate, and emits telemetry for each
 detection and analysis event.
 
 #### MitigationEngine
+
 Registers mitigation targets and actions (monitor, isolate, block, throttle,
 quarantine, alert). Applies only pre-approved, reversible, low-risk actions
 automatically; high-risk or unapproved actions require accountable review.
 
 #### TelemetryReporter
+
 Central event bus for system telemetry. Emits typed events (demon, task, mission,
 ethics, guardrail, surveillance, mitigation, message, response) with severity,
 correlation IDs, and payloads. Maintains a bounded history and supports filtering
 by type/severity/time.
 
 #### StatusDashboard
+
 Aggregates demon, mission, and task state into a real-time status report. Publishes
 reports to subscribers on a configurable interval. Provides system health
 (healthy / degraded / critical) based on failures, alerts, and blocked work.
@@ -120,7 +129,7 @@ reports to subscribers on a configurable interval. Provides system health
 ### 3.1 Core Types (`src/types.ts`)
 
 | Type | Purpose |
-|---|---|
+| --- | --- |
 | `MissionObjective` | Mission definition with requirements, priority, ethical boundaries, assigned demons, tasks |
 | `Task` | Unit of work with status, priority, assignee, dependencies, result, error |
 | `DemonProcess` | Agent process with status, heartbeat, capabilities, error count, retries |
@@ -133,6 +142,7 @@ reports to subscribers on a configurable interval. Provides system health
 ### 3.2 Telemetry Event Schema (`src/telemetry/telemetryReporter.ts`)
 
 Each telemetry event carries:
+
 - `id`, `timestamp` — unique identifier and event time
 - `source` — emitting component (demonManager, missionCoordinator, ethics, etc.)
 - `severity` — info / warn / error / critical
@@ -172,6 +182,7 @@ ts-node src/demo.ts
 ```
 
 The demo:
+
 1. Creates a defensive surveillance and mitigation mission
 2. Passes the mission through an ethics gate
 3. Spawns two demons (Surveillance Demon, Mitigation Demon)
@@ -231,6 +242,7 @@ The demo (`src/demo.ts`) models the following workflows using local sample data:
 
 The `StatusDashboard` publishes status reports every 2 seconds during the demo,
 showing:
+
 - Overall system health (healthy / degraded / critical)
 - Demon counts by state (active, idle, failed)
 - Mission and task counts by status
@@ -310,7 +322,7 @@ evidence of control effectiveness.
 ## 8. Commands Reference
 
 | Command | Description |
-|---|---|
+| --- | --- |
 | `npm run dev` | Run TypeScript entry point with ts-node |
 | `npm run build` | Compile TypeScript to `dist/` |
 | `npm start` | Run compiled JavaScript |

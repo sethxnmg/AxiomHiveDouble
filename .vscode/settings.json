@@ -1,0 +1,12 @@
+{
+    "window.autoDetectColorScheme": true,
+    "window.closeWhenEmpty": true,
+    "window.density.layout": "compact",
+    "window.density.editorTabHeight": "compact",
+    "chat.agent.sandbox.enabled": "on",
+    "chat.agent.sandbox.network.allowLocalNetwork": true,
+    "chat.editor.wordWrap": "on",
+    "chat.editing.explainChanges.enabled": true,
+    "chat.unifiedAgentsBar.enabled": true,
+    "files.autoGuessEncoding": true
+}

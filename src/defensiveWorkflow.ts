@@ -70,13 +70,25 @@ export class DefensiveWorkflowOrchestrator {
 
     // Wire MessageBus topics for accountable review workflow
     // Subscribe to mitigation review requests
-    this.bus.subscribe("mitigation_review", (message: any) => {
-      const { requestId, missionId, targetId, actionId, verdict, reviewerId } = message.payload;
+    interface MitigationReviewRequest {
+      requestId: string;
+      missionId: string;
+      targetId: string;
+      actionId: string;
+      verdict: string;
+      reviewerId: string;
+    }
+    this.bus.subscribe("mitigation_review", (message: MitigationReviewRequest) => {
+      const { requestId, missionId, targetId, actionId, verdict, reviewerId } = message;
       this.handleMitigationReviewResponse(requestId, missionId, targetId, actionId, verdict, reviewerId);
     });
 
     // Subscribe to broadcast for review responses from accountable reviewers
-    this.bus.subscribeBroadcast((message: any) => {
+    interface MitigationReviewResponse {
+      type: string;
+      payload: MitigationReviewRequest;
+    }
+    this.bus.subscribeBroadcast((message: MitigationReviewResponse) => {
       const { type, payload } = message;
       if (type === "mitigation_review_response") {
         const { requestId, missionId, targetId, actionId, verdict, reviewerId } = payload;

@@ -505,7 +505,7 @@ export const HCDAW_SCHEMAS: Record<SchemaStage, AnySchema> = {
   closeout: HCDAW_CLOSEOUT_SCHEMA,
 };
 
-export function getSchema(stage: SchemaStage): JSONSchema7 {
+export function getSchema(stage: SchemaStage): AnySchema {
   return HCDAW_SCHEMAS[stage];
 }
 

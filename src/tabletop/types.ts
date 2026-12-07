@@ -4,6 +4,7 @@ export type EventKind =
   | "authn"
   | "tool_listed"
   | "tool_call"
+  | "resources_read"
   | "authz_decision"
   | "config_change"
   | "integrity"

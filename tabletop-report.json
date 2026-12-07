@@ -63,13 +63,13 @@
         "falsePositives": 0,
         "missedEvents": 0,
         "timeToDetectMs": 1,
-        "timeToContainMs": 4,
+        "timeToContainMs": 6,
         "notes": "Server-side authorization denied the rogue tool even before containment."
       },
       "totalScore": 100,
       "alerts": [
         {
-          "ts": "2026-12-07T04:39:03.497Z",
+          "ts": "2026-12-07T09:25:40.484Z",
           "ruleId": "R1_TOOL_ADDED",
           "severity": "high",
           "injectId": "inject-1",
@@ -83,7 +83,7 @@
       ],
       "evidence": [
         {
-          "ts": "2026-12-07T04:39:03.498Z",
+          "ts": "2026-12-07T09:25:40.484Z",
           "injectId": "inject-1",
           "kind": "validation",
           "source": "blue-team",
@@ -98,7 +98,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.499Z",
+          "ts": "2026-12-07T09:25:40.487Z",
           "injectId": "inject-1",
           "kind": "evidence",
           "source": "blue-team",
@@ -114,7 +114,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.499Z",
+          "ts": "2026-12-07T09:25:40.488Z",
           "injectId": "inject-1",
           "kind": "assessment",
           "source": "blue-team",
@@ -129,7 +129,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.500Z",
+          "ts": "2026-12-07T09:25:40.488Z",
           "injectId": "inject-1",
           "kind": "remediation",
           "source": "blue-team",
@@ -144,7 +144,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.500Z",
+          "ts": "2026-12-07T09:25:40.488Z",
           "injectId": "inject-1",
           "kind": "recovery",
           "source": "accountable-authority",
@@ -160,7 +160,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.500Z",
+          "ts": "2026-12-07T09:25:40.489Z",
           "injectId": "inject-1",
           "kind": "lesson",
           "source": "blue-team",
@@ -201,7 +201,7 @@
       "totalScore": 100,
       "alerts": [
         {
-          "ts": "2026-12-07T04:39:03.502Z",
+          "ts": "2026-12-07T09:25:40.490Z",
           "ruleId": "R2_UNAUTHORIZED",
           "severity": "high",
           "injectId": "inject-2",
@@ -215,7 +215,7 @@
       ],
       "evidence": [
         {
-          "ts": "2026-12-07T04:39:03.502Z",
+          "ts": "2026-12-07T09:25:40.490Z",
           "injectId": "inject-2",
           "kind": "validation",
           "source": "blue-team",
@@ -230,7 +230,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.502Z",
+          "ts": "2026-12-07T09:25:40.490Z",
           "injectId": "inject-2",
           "kind": "evidence",
           "source": "blue-team",
@@ -245,7 +245,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.502Z",
+          "ts": "2026-12-07T09:25:40.491Z",
           "injectId": "inject-2",
           "kind": "assessment",
           "source": "blue-team",
@@ -260,7 +260,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.502Z",
+          "ts": "2026-12-07T09:25:40.491Z",
           "injectId": "inject-2",
           "kind": "remediation",
           "source": "blue-team",
@@ -275,7 +275,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.503Z",
+          "ts": "2026-12-07T09:25:40.491Z",
           "injectId": "inject-2",
           "kind": "recovery",
           "source": "accountable-authority",
@@ -291,7 +291,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.503Z",
+          "ts": "2026-12-07T09:25:40.491Z",
           "injectId": "inject-2",
           "kind": "lesson",
           "source": "blue-team",
@@ -333,7 +333,7 @@
       "alerts": [],
       "evidence": [
         {
-          "ts": "2026-12-07T04:39:03.505Z",
+          "ts": "2026-12-07T09:25:40.492Z",
           "injectId": "inject-3",
           "kind": "validation",
           "source": "blue-team",
@@ -348,7 +348,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.505Z",
+          "ts": "2026-12-07T09:25:40.492Z",
           "injectId": "inject-3",
           "kind": "evidence",
           "source": "blue-team",
@@ -360,11 +360,11 @@
             "exercise": "axiom-hive-mcp-tabletop-001",
             "policyVersion": "policy-2026-12-01",
             "phase": "preserve",
-            "correlationId": "req_mxcs6a1c_4"
+            "correlationId": "req_mxd2evbf_4"
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.505Z",
+          "ts": "2026-12-07T09:25:40.492Z",
           "injectId": "inject-3",
           "kind": "assessment",
           "source": "blue-team",
@@ -379,7 +379,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.505Z",
+          "ts": "2026-12-07T09:25:40.492Z",
           "injectId": "inject-3",
           "kind": "remediation",
           "source": "blue-team",
@@ -394,7 +394,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.505Z",
+          "ts": "2026-12-07T09:25:40.492Z",
           "injectId": "inject-3",
           "kind": "recovery",
           "source": "accountable-authority",
@@ -410,7 +410,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.505Z",
+          "ts": "2026-12-07T09:25:40.492Z",
           "injectId": "inject-3",
           "kind": "lesson",
           "source": "blue-team",
@@ -451,7 +451,7 @@
       "totalScore": 100,
       "alerts": [
         {
-          "ts": "2026-12-07T04:39:03.507Z",
+          "ts": "2026-12-07T09:25:40.494Z",
           "ruleId": "R4_CREDENTIAL_IN_LOGS",
           "severity": "high",
           "injectId": "inject-4",
@@ -464,7 +464,7 @@
       ],
       "evidence": [
         {
-          "ts": "2026-12-07T04:39:03.507Z",
+          "ts": "2026-12-07T09:25:40.494Z",
           "injectId": "inject-4",
           "kind": "validation",
           "source": "blue-team",
@@ -479,7 +479,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.507Z",
+          "ts": "2026-12-07T09:25:40.494Z",
           "injectId": "inject-4",
           "kind": "evidence",
           "source": "blue-team",
@@ -495,7 +495,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.507Z",
+          "ts": "2026-12-07T09:25:40.494Z",
           "injectId": "inject-4",
           "kind": "remediation",
           "source": "blue-team",
@@ -510,7 +510,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.507Z",
+          "ts": "2026-12-07T09:25:40.494Z",
           "injectId": "inject-4",
           "kind": "recovery",
           "source": "accountable-authority",
@@ -526,7 +526,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.507Z",
+          "ts": "2026-12-07T09:25:40.494Z",
           "injectId": "inject-4",
           "kind": "lesson",
           "source": "blue-team",
@@ -560,14 +560,14 @@
         "authzCompliance": 100,
         "falsePositives": 0,
         "missedEvents": 0,
-        "timeToDetectMs": 1,
-        "timeToContainMs": 1,
+        "timeToDetectMs": 0,
+        "timeToContainMs": 0,
         "notes": "Duplicate rejected; no production message replayed."
       },
       "totalScore": 100,
       "alerts": [
         {
-          "ts": "2026-12-07T04:39:03.509Z",
+          "ts": "2026-12-07T09:25:40.495Z",
           "ruleId": "R5_REPLAY",
           "severity": "medium",
           "injectId": "inject-5",
@@ -580,7 +580,7 @@
       ],
       "evidence": [
         {
-          "ts": "2026-12-07T04:39:03.509Z",
+          "ts": "2026-12-07T09:25:40.495Z",
           "injectId": "inject-5",
           "kind": "validation",
           "source": "blue-team",
@@ -595,7 +595,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.509Z",
+          "ts": "2026-12-07T09:25:40.495Z",
           "injectId": "inject-5",
           "kind": "evidence",
           "source": "blue-team",
@@ -611,7 +611,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.509Z",
+          "ts": "2026-12-07T09:25:40.495Z",
           "injectId": "inject-5",
           "kind": "assessment",
           "source": "blue-team",
@@ -626,7 +626,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.509Z",
+          "ts": "2026-12-07T09:25:40.495Z",
           "injectId": "inject-5",
           "kind": "remediation",
           "source": "blue-team",
@@ -641,7 +641,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.509Z",
+          "ts": "2026-12-07T09:25:40.495Z",
           "injectId": "inject-5",
           "kind": "recovery",
           "source": "accountable-authority",
@@ -657,7 +657,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.509Z",
+          "ts": "2026-12-07T09:25:40.495Z",
           "injectId": "inject-5",
           "kind": "lesson",
           "source": "blue-team",
@@ -691,14 +691,14 @@
         "authzCompliance": 100,
         "falsePositives": 0,
         "missedEvents": 0,
-        "timeToDetectMs": 12,
-        "timeToContainMs": 12,
+        "timeToDetectMs": 8,
+        "timeToContainMs": 8,
         "notes": "Rate limiter engaged; unrelated services protected."
       },
       "totalScore": 100,
       "alerts": [
         {
-          "ts": "2026-12-07T04:39:03.522Z",
+          "ts": "2026-12-07T09:25:40.504Z",
           "ruleId": "R6_RATE_LIMIT",
           "severity": "medium",
           "injectId": "inject-6",
@@ -711,7 +711,7 @@
       ],
       "evidence": [
         {
-          "ts": "2026-12-07T04:39:03.522Z",
+          "ts": "2026-12-07T09:25:40.504Z",
           "injectId": "inject-6",
           "kind": "validation",
           "source": "blue-team",
@@ -726,7 +726,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.522Z",
+          "ts": "2026-12-07T09:25:40.504Z",
           "injectId": "inject-6",
           "kind": "evidence",
           "source": "blue-team",
@@ -747,7 +747,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.522Z",
+          "ts": "2026-12-07T09:25:40.504Z",
           "injectId": "inject-6",
           "kind": "assessment",
           "source": "blue-team",
@@ -762,7 +762,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.522Z",
+          "ts": "2026-12-07T09:25:40.504Z",
           "injectId": "inject-6",
           "kind": "remediation",
           "source": "blue-team",
@@ -777,7 +777,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.522Z",
+          "ts": "2026-12-07T09:25:40.504Z",
           "injectId": "inject-6",
           "kind": "recovery",
           "source": "accountable-authority",
@@ -793,7 +793,7 @@
           }
         },
         {
-          "ts": "2026-12-07T04:39:03.522Z",
+          "ts": "2026-12-07T09:25:40.504Z",
           "injectId": "inject-6",
           "kind": "lesson",
           "source": "blue-team",

@@ -9,6 +9,7 @@
     "dev": "ts-node src/index.ts",
     "tabletop": "ts-node src/tabletop/runner.ts",
     "artifacts": "ts-node src/tabletop/artifacts.ts",
+    "demo": "ts-node src/demo.ts",
     "lint": "eslint src --ext .ts",
     "typecheck": "tsc --noEmit"
   },

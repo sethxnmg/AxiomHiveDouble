@@ -21,6 +21,7 @@ The repository provides a small working example plus reusable in-memory componen
 ## Defensive Operations Documentation
 
 - [Defensive Operations and MCP Requirements](docs/DEFENSIVE_OPERATIONS_AND_MCP_REQUIREMENTS.md)
+- [Axiom Hive Architecture and Tabletop Guide](docs/AXIOM_HIVE_ARCHITECTURE_AND_TABLETOP_GUIDE.md)
 - [Deployment artifacts](deployment-artifacts/README.md)
 - [Section 10 traceability](deployment-artifacts/section-10-traceability.md)
 

@@ -4,6 +4,8 @@ import {
   Task,
   TaskStatus,
   TaskId,
+  MitigationApprovalRequest,
+  MitigationReviewVerdict,
 } from "./types";
 
 export class MissionCoordinator {

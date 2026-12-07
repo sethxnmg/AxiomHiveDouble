@@ -35,6 +35,11 @@ export interface TelemetryEvent {
     | "surveillance.vector.analyzed"
     | "mitigation.applied"
     | "mitigation.blocked"
+    | "mitigation.approved"
+    | "mitigation.review.requested"
+    | "mitigation.review.approved"
+    | "mitigation.review.rejected"
+    | "mitigation.review.outcome"
     | "message.published"
     | "message.acknowledged"
     | "message.deadlettered"
@@ -422,6 +427,36 @@ export class TelemetryReporter {
       severity: "warn",
       type: "mitigation.blocked",
       payload: { targetId, action, reason },
+      missionId,
+    });
+  }
+
+  reportMitigationApproved(
+    targetId: string,
+    action: string,
+    approved: boolean,
+    missionId?: MissionId,
+  ): TelemetryEvent {
+    return this.emit({
+      source: "mitigationEngine",
+      severity: approved ? "info" : "warn",
+      type: approved ? "mitigation.review.approved" : "mitigation.review.rejected",
+      payload: { targetId, action, approved },
+      missionId,
+    });
+  }
+
+  reportMitigationReviewOutcome(
+    targetId: string,
+    action: string,
+    verdict: string,
+    missionId?: MissionId,
+  ): TelemetryEvent {
+    return this.emit({
+      source: "mitigationEngine",
+      severity: verdict === "approved" ? "info" : "warn",
+      type: "mitigation.review.outcome",
+      payload: { targetId, action, verdict },
       missionId,
     });
   }

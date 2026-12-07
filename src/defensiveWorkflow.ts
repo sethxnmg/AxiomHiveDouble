@@ -37,6 +37,7 @@ export class DefensiveWorkflowOrchestrator {
   private telemetry: TelemetryReporter;
   private surveillance: SurveillanceEngine;
   private mitigation: MitigationEngine;
+  private missionId?: MissionId;
 
   constructor(
     bus: MessageBus,
@@ -111,6 +112,7 @@ export class DefensiveWorkflowOrchestrator {
       ethicalBoundary: DEFAULT_ETHICAL_BOUNDARIES,
     };
     this.coordinator.createMission(mission);
+    this.missionId = mission.id;
     statusReporter.registerMission(mission);
     this.telemetry.reportMissionCreated(mission.id, mission.title);
 

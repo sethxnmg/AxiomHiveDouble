@@ -1,0 +1,95 @@
+{
+  "specification_name": "Human-Controlled Defensive Automation Workflow",
+  "specification_version": "1.0",
+  "language": "English",
+  "purpose": "Define a sequential, auditable workflow for coordinating task-management automation, defensive security assessments, and robotics or software operations under human control.",
+  "operating_principles": [
+    "Require explicit authorization and a defined scope before any assessment or system action.",
+    "Show the proposed action, target, expected effect, risks, and recovery procedure to an authorized operator before execution.",
+    "Require a recorded human approval before any action that changes a system, sends a command to a device, or affects an operational process.",
+    "Use precise, testable task descriptions. Reject requests with missing targets, undefined acceptance criteria, or unclear authority.",
+    "Run tasks sequentially unless an approved workflow explicitly defines safe parallel execution.",
+    "Record task inputs, approvals, tool calls, outputs, errors, and recovery actions in an auditable event log.",
+    "Do not report completion until the acceptance criteria have been checked and the result has been reviewed."
+  ],
+  "scope": {
+    "permitted_uses": [
+      "Coordinate authorized software development, repository build, and task-review workflows.",
+      "Support defensive security assessment of specifically authorized systems.",
+      "Coordinate approved robotics or machinery tasks with human supervision and defined safety controls.",
+      "Use approved tool integrations to collect status information and execute explicitly authorized operations."
+    ],
+    "prohibited_uses": [
+      "Access or test systems without documented authorization.",
+      "Deploy malware, persistence mechanisms, destructive payloads, or credential-harvesting functions.",
+      "Use tools to evade detection, bypass access controls, or move from an authorized system to an out-of-scope system.",
+      "Execute an unreviewed command against a host, robot, repository, or production service.",
+      "Represent an unverified result as completed, successful, safe, or approved."
+    ]
+  },
+  "required_task_fields": {
+    "task_id": {"type": "string", "requirement": "Unique identifier assigned before task execution."},
+    "objective": {"type": "string", "requirement": "Specific result the task must produce, written so an operator can verify completion."},
+    "authorized_scope": {
+      "type": "object",
+      "required_fields": ["target_identifiers", "permitted_actions", "excluded_targets", "authorization_reference"],
+      "requirement": "Define the systems or devices in scope, allowed actions, excluded targets, and the record establishing authorization."
+    },
+    "preconditions": {"type": "array", "requirement": "List conditions that must be verified before the task can proceed."},
+    "acceptance_criteria": {"type": "array", "requirement": "List observable checks that determine whether the stated objective was achieved."},
+    "proposed_actions": {"type": "array", "requirement": "Describe each action in execution order, including its target, tool, expected effect, and whether it changes system state."},
+    "risk_and_safety_controls": {"type": "array", "requirement": "Identify foreseeable operational risks and the control used to prevent or limit each risk."},
+    "recovery_plan": {
+      "type": "object",
+      "required_fields": ["rollback_actions", "rollback_authority", "rollback_verification", "stop_conditions"],
+      "requirement": "Define an approved recovery procedure. Do not assume that every action is reversible."
+    },
+    "approval_record": {
+      "type": "object",
+      "required_fields": ["approver_identity", "approval_time", "approved_scope", "approval_signature_or_equivalent", "approval_status"],
+      "requirement": "Record operator approval before any state-changing action."
+    }
+  },
+  "workflow": [
+    {"stage": 1, "name": "Request validation", "procedure": ["Check that all required task fields are present and specific.", "Reject the request if authority, target, permitted actions, or acceptance criteria are missing or contradictory.", "Check that every target is included in the authorized scope."], "completion_condition": "All required fields pass validation."},
+    {"stage": 2, "name": "Plan and impact review", "procedure": ["Present the ordered action plan to the operator.", "Describe the target, tool, expected effect, state-change status, risks, stop conditions, and recovery procedure for each action.", "Identify actions that cannot be safely rolled back."], "completion_condition": "The operator has reviewed the complete plan and its stated impact."},
+    {"stage": 3, "name": "Human approval", "procedure": ["Require an authenticated approval tied to the task identifier and exact authorized scope.", "Invalidate approval if the target, action sequence, tool, or expected effect changes.", "Do not execute state-changing actions without valid approval."], "completion_condition": "A valid approval record exists for the plan to be executed."},
+    {"stage": 4, "name": "Pre-execution checks", "procedure": ["Verify target identity and scope using an approved source.", "Verify required backups, safety interlocks, access permissions, and monitoring are available when applicable.", "Confirm that the task has not been cancelled, expired, or superseded."], "completion_condition": "Every task-specific precondition is verified."},
+    {"stage": 5, "name": "Controlled execution", "procedure": ["Execute only the approved actions and only against approved targets.", "Run actions in the defined order and record the result of each action.", "Pause for operator review at every approval gate specified in the plan.", "Stop immediately if an action produces an unexpected result or violates a stop condition."], "completion_condition": "All approved actions have completed, or execution has stopped with a recorded reason."},
+    {"stage": 6, "name": "Verification and recovery", "procedure": ["Check each acceptance criterion using recorded evidence.", "If a stop condition is met, notify the operator and follow only the approved recovery plan.", "Verify recovery results and record any remaining operational impact."], "completion_condition": "Acceptance criteria and recovery status have been reviewed."},
+    {"stage": 7, "name": "Closeout", "procedure": ["Provide an outcome of completed, incomplete, stopped, or failed.", "Include the evidence reviewed, actions taken, approvals, errors, and recovery results.", "Require an authorized operator to sign off before labeling the task accepted."], "completion_condition": "The audit record is complete and operator sign-off is recorded."}
+  ],
+  "tool_integration_controls": {
+    "tool_allowlisting": "Only tools approved by the system owner may be invoked.",
+    "least_privilege": "Each tool receives only the permissions required for its approved task.",
+    "default_access": "Read-only access is the default. State-changing access requires task-specific human approval.",
+    "command_execution": "Commands must be reviewed, tied to an approved task, restricted to the authorized target, and logged before execution.",
+    "host_and_device_actions": "Actions affecting hosts, robots, machinery, repositories, or production services require verified target identity and an applicable safety review.",
+    "network_assessment": "Network security testing is limited to explicitly authorized assets and documented defensive objectives. The workflow must stop at scope boundaries.",
+    "failure_handling": "Tool errors, lost connections, unexpected outputs, and scope mismatches must stop the affected task and notify the operator."
+  },
+  "rollback_requirements": {
+    "planning": "Define rollback actions before execution for every action that changes system state.",
+    "approval": "Include rollback actions and their limits in the operator review.",
+    "execution": "Run rollback only when it is within the approved recovery plan and the designated authority permits it.",
+    "verification": "Verify and record the system state after rollback.",
+    "non_reversible_actions": "Identify non-reversible actions before approval. Do not execute them unless the operator explicitly approves the stated risk and the authorization permits the action."
+  },
+  "audit_record": {
+    "required_events": ["Task creation and validation results", "Scope and authorization reference", "Plan presented to the operator", "Approval or rejection, including approver identity and time", "Pre-execution check results", "Tool and command invocations", "Action outputs, errors, and stop conditions", "Rollback actions and verification results", "Acceptance-criteria results and final operator sign-off"],
+    "integrity_requirement": "Audit records must be attributable to the task, protected against unauthorized alteration, and retained according to the system owner's retention policy."
+  },
+  "completion_statuses": {
+    "completed": "All approved actions ran, all acceptance criteria passed, and operator sign-off was recorded.",
+    "incomplete": "Execution stopped before all acceptance criteria could be checked.",
+    "stopped": "Execution halted because a stop condition, cancellation, scope mismatch, or operator decision occurred.",
+    "failed": "Execution did not achieve the objective or a required safety or verification check failed."
+  },
+  "rejection_conditions": [
+    "Authorization is absent, expired, or does not cover the target and requested action.",
+    "A required task field is missing, ambiguous, or inconsistent with another field.",
+    "The proposed action exceeds the approved scope or uses an unapproved tool.",
+    "A required approval, safety interlock, precondition, or recovery procedure is unavailable.",
+    "The request requires an action prohibited by this specification."
+  ]
+}

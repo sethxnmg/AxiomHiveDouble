@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1118">
+  <meta name="description" content="Human-controlled defensive workflow dashboard. Local prototype using synthetic data only.">
+  <title>Axiom Hive — Control Room</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <aside class="sidebar" aria-label="Primary navigation">
+    <a class="brand" href="#overview" aria-label="Axiom Hive home"><span class="brand-mark">A</span><span>AXIOM<span class="brand-muted">HIVE</span><small>CONTROL ROOM</small></span></a>
+    <div class="workspace-label">WORKSPACE</div>
+    <nav>
+      <a class="nav-link active" href="#overview"><span>◫</span> Overview</a>
+      <a class="nav-link" href="#tasks"><span>▤</span> Task queue <b id="nav-task-count">0</b></a>
+      <a class="nav-link" href="#audit"><span>⌁</span> Audit trail</a>
+      <a class="nav-link" href="#safety"><span>⬡</span> Safety & scope</a>
+    </nav>
+    <div class="sidebar-bottom"><span class="live-dot"></span><span>LOCAL DEMO</span><small>External tools disabled</small></div>
+  </aside>
+
+  <main id="main">
+    <header class="topbar"><div class="crumb">Workspace <span>/</span> <strong>Overview</strong></div><div class="topbar-right"><span class="environment"><i></i> SIMULATION ONLY</span><button class="button button-quiet" id="export-button" type="button">Export audit</button><button class="avatar" title="Local operator demo">OP</button></div></header>
+    <section class="page" id="overview">
+      <div class="welcome"><div><div class="eyebrow"><span class="live-dot"></span> HUMAN-CONTROLLED OPERATIONS</div><h1>Good day, Operator.</h1><p>Review scoped tasks, approvals, and evidence. Nothing here contacts external systems.</p></div><button class="button button-primary" id="new-task-button" type="button"><span>＋</span> Create task</button></div>
+      <div class="notice"><span class="notice-icon">i</span><div><strong>Safe demo environment</strong><p>All content is stored in this browser only. Approvals are local acknowledgements—not authenticated signatures. Tool execution and live integrations are intentionally unavailable.</p></div><button type="button" class="notice-close" aria-label="Dismiss notice" id="dismiss-notice">×</button></div>
+
+      <div class="stats-grid" aria-label="Task summary">
+        <article class="stat-card"><span class="stat-label">OPEN TASKS</span><div class="stat-main"><strong id="stat-open">0</strong><span class="stat-icon blue">▤</span></div><small>Awaiting review or action</small></article>
+        <article class="stat-card"><span class="stat-label">NEEDS APPROVAL</span><div class="stat-main"><strong id="stat-approval">0</strong><span class="stat-icon amber">◇</span></div><small>Human decision required</small></article>
+        <article class="stat-card"><span class="stat-label">COMPLETED</span><div class="stat-main"><strong id="stat-completed">0</strong><span class="stat-icon green">✓</span></div><small>Verified in this demo</small></article>
+        <article class="stat-card"><span class="stat-label">AUDIT EVENTS</span><div class="stat-main"><strong id="stat-events">0</strong><span class="stat-icon violet">⌁</span></div><small>Recorded locally</small></article>
+      </div>
+
+      <div class="section-heading" id="tasks"><div><div class="eyebrow">SEQUENTIAL WORKFLOW</div><h2>Task queue</h2><p>Every task must pass validation and plan review before local approval.</p></div><label class="search-box"><span>⌕</span><input id="task-search" type="search" placeholder="Search tasks…" aria-label="Search tasks"></label></div>
+      <div class="filter-row" role="group" aria-label="Filter tasks"><button class="filter active" data-filter="all">All tasks</button><button class="filter" data-filter="review">Needs review</button><button class="filter" data-filter="approved">Approved</button><button class="filter" data-filter="completed">Completed</button></div>
+      <div id="task-list" class="task-list" aria-live="polite"></div>
+
+      <div class="lower-grid">
+        <section class="panel" id="audit"><div class="panel-heading"><div><div class="eyebrow">TRACEABILITY</div><h2>Recent audit events</h2></div><button class="text-button" id="view-audit" type="button">View all →</button></div><div id="audit-list" class="audit-list"></div></section>
+        <section class="panel safety-panel" id="safety"><div class="panel-heading"><div><div class="eyebrow">GUARDRAILS</div><h2>Safety posture</h2></div><span class="status-pill status-safe">● ENFORCED</span></div><ul class="safety-list"><li><span class="check">✓</span><div><strong>Human approval gate</strong><small>Approval required before a simulated state-changing step.</small></div></li><li><span class="check">✓</span><div><strong>Scope-first validation</strong><small>Target, permissions, exclusions, and authorization reference required.</small></div></li><li><span class="check">✓</span><div><strong>External tools disabled</strong><small>No network, host, device, or repository commands are run.</small></div></li><li><span class="check">✓</span><div><strong>Local audit history</strong><small>Browser storage only; not tamper-proof or a compliance record.</small></div></li></ul></section>
+      </div>
+      <footer>AXIOM HIVE <span>•</span> HUMAN-CONTROLLED WORKFLOW PROTOTYPE <span>•</span> NO LIVE SYSTEM ACCESS</footer>
+    </section>
+  </main>
+
+  <dialog id="task-dialog" class="modal">
+    <form id="task-form" method="dialog">
+      <div class="modal-header"><div><div class="eyebrow">TASK INTAKE</div><h2>Create a scoped task</h2><p>Required information is validated before this task can enter review.</p></div><button class="icon-button" type="button" data-close aria-label="Close">×</button></div>
+      <div class="form-grid">
+        <label class="wide">Objective <span class="required">*</span><textarea name="objective" required minlength="8" placeholder="Specific, verifiable result…"></textarea></label>
+        <label>Target identifiers <span class="required">*</span><input name="targets" required placeholder="e.g. demo-repo / staging-lab"></label>
+        <label>Permitted actions <span class="required">*</span><input name="permitted" required placeholder="e.g. read status, run local checks"></label>
+        <label>Excluded targets <span class="required">*</span><input name="excluded" required placeholder="e.g. production, third-party systems"></label>
+        <label>Authorization reference <span class="required">*</span><input name="authorization" required placeholder="Ticket, approval record, or owner reference"></label>
+        <label class="wide">Preconditions <span class="required">*</span><textarea name="preconditions" required placeholder="One condition per line"></textarea></label>
+        <label class="wide">Acceptance criteria <span class="required">*</span><textarea name="acceptance" required placeholder="Observable checks, one per line"></textarea></label>
+        <label class="wide">Proposed actions (ordered) <span class="required">*</span><textarea name="actions" required placeholder="Action | target | tool | expected effect | state-changing? (yes/no)"></textarea></label>
+        <label class="wide">Risks and safety controls <span class="required">*</span><textarea name="risks" required placeholder="Risk → control, one per line"></textarea></label>
+        <label>Rollback actions <span class="required">*</span><textarea name="rollback" required placeholder="State rollback or 'not applicable: read-only'"></textarea></label>
+        <label>Rollback authority <span class="required">*</span><input name="rollbackAuthority" required placeholder="Responsible role or person"></label>
+        <label>Rollback verification <span class="required">*</span><input name="rollbackVerification" required placeholder="How recovery will be checked"></label>
+        <label>Stop conditions <span class="required">*</span><textarea name="stopConditions" required placeholder="One condition per line"></textarea></label>
+      </div>
+      <div class="modal-footer"><span class="form-hint">No task runs automatically. Local demo only.</span><button class="button button-quiet" type="button" data-close>Cancel</button><button class="button button-primary" type="submit">Validate & add to queue</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" class="modal detail-modal"><div id="detail-content"></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -7,7 +7,7 @@
  * - Closeout Schema (Stage 7): seals closeout evidence
  */
 
-import type { JSONSchema7 } from "json-schema";
+import type { AnySchema } from "ajv";
 
 export const HCDAW_VERSION = "1.1.0";
 export const HCDAW_SCHEMA_DATE = "2026-12-07";
@@ -166,7 +166,7 @@ export interface Preconditions {
 // STAGE 1: INTAKE SCHEMA (8 pre-approval fields)
 // ============================================================================
 
-export const HCDAW_INTAKE_SCHEMA: JSONSchema7 = {
+export const HCDAW_INTAKE_SCHEMA = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   $id: "https://axiomhive.io/schemas/hcdaw/intake/v1.1",
   title: "HCDAW v1.1 Task Intake Schema",
@@ -187,6 +187,7 @@ export const HCDAW_INTAKE_SCHEMA: JSONSchema7 = {
     "created_at",
     "requester_identity",
     "lifecycle_state",
+    "plan_digest_sha256",
   ],
   properties: {
     task_id: {
@@ -202,6 +203,7 @@ export const HCDAW_INTAKE_SCHEMA: JSONSchema7 = {
     },
     authorized_scope: {
       type: "object",
+      additionalProperties: false,
       required: ["target_identifiers", "action_types", "time_window"],
       properties: {
         target_identifiers: {
@@ -217,6 +219,7 @@ export const HCDAW_INTAKE_SCHEMA: JSONSchema7 = {
         },
         time_window: {
           type: "object",
+          additionalProperties: false,
           required: ["starts_at", "expires_at"],
           properties: {
             starts_at: { type: "string", format: "date-time" },
@@ -248,6 +251,7 @@ export const HCDAW_INTAKE_SCHEMA: JSONSchema7 = {
     },
     risk_and_safety_controls: {
       type: "object",
+      additionalProperties: false,
       required: ["execution_mode", "concurrency_groups", "safety_metadata"],
       properties: {
         execution_mode: { type: "string", enum: ["sequential", "explicit_dag_parallel"] },
@@ -255,6 +259,7 @@ export const HCDAW_INTAKE_SCHEMA: JSONSchema7 = {
           type: "array",
           items: {
             type: "object",
+            additionalProperties: false,
             required: ["group_label", "action_ids"],
             properties: {
               group_label: { type: "string" },
@@ -276,6 +281,7 @@ export const HCDAW_INTAKE_SCHEMA: JSONSchema7 = {
   $defs: {
     precondition: {
       type: "object",
+      additionalProperties: false,
       required: ["precondition_id", "description", "check_type"],
       properties: {
         precondition_id: { type: "string" },
@@ -289,6 +295,7 @@ export const HCDAW_INTAKE_SCHEMA: JSONSchema7 = {
     },
     acceptance_criterion: {
       type: "object",
+      additionalProperties: false,
       required: ["criterion_id", "description", "verification_method"],
       properties: {
         criterion_id: { type: "string" },
@@ -302,6 +309,7 @@ export const HCDAW_INTAKE_SCHEMA: JSONSchema7 = {
     },
     proposed_action: {
       type: "object",
+      additionalProperties: false,
       required: ["action_id", "order", "command_or_parameters", "reversibility", "approval_gate_before", "approval_gate_after", "execution_risk_tier", "target_identifiers", "expected_effect", "non_reversible"],
       properties: {
         action_id: { type: "string" },
@@ -319,6 +327,7 @@ export const HCDAW_INTAKE_SCHEMA: JSONSchema7 = {
     },
     safety_metadata: {
       type: "object",
+      additionalProperties: false,
       required: ["safety_review_ref", "interlock_checks", "incident_contact", "slsa_attestation_refs"],
       properties: {
         safety_review_ref: { type: "string" },
@@ -326,6 +335,7 @@ export const HCDAW_INTAKE_SCHEMA: JSONSchema7 = {
           type: "array",
           items: {
             type: "object",
+            additionalProperties: false,
             required: ["interlock_id", "description", "verified"],
             properties: {
               interlock_id: { type: "string" },
@@ -345,6 +355,7 @@ export const HCDAW_INTAKE_SCHEMA: JSONSchema7 = {
     },
     slsa_attestation_ref: {
       type: "object",
+      additionalProperties: false,
       required: ["track", "level", "vsa_uri", "verified_at", "verified_by"],
       properties: {
         track: { type: "string", enum: ["source", "build"] },
@@ -356,12 +367,14 @@ export const HCDAW_INTAKE_SCHEMA: JSONSchema7 = {
     },
     recovery_plan: {
       type: "object",
+      additionalProperties: false,
       required: ["rollback_actions", "safe_quiescence_commands", "max_recovery_time_seconds", "requires_manual_reset"],
       properties: {
         rollback_actions: {
           type: "array",
           items: {
             type: "object",
+            additionalProperties: false,
             required: ["rollback_action_id", "command_or_parameters", "reversibility", "mapped_action_id"],
             properties: {
               rollback_action_id: { type: "string" },
@@ -377,31 +390,28 @@ export const HCDAW_INTAKE_SCHEMA: JSONSchema7 = {
       },
     },
   },
-};
+} satisfies AnySchema;
 
 // ============================================================================
 // STAGE 3: EXECUTION-AUTHORIZED SCHEMA (adds approval_record)
 // ============================================================================
 
-export const HCDAW_EXECUTION_AUTHORIZED_SCHEMA: JSONSchema7 = {
-  $schema: "https://json-schema.org/draft/2020-12/schema",
+export const HCDAW_EXECUTION_AUTHORIZED_SCHEMA = {
+  ...HCDAW_INTAKE_SCHEMA,
   $id: "https://axiomhive.io/schemas/hcdaw/execution-authorized/v1.1",
   title: "HCDAW v1.1 Execution-Authorized Schema",
   description: "Stage 3 validation: Intake schema + populated approval_record with plan binding",
-  allOf: [
-    { $ref: "https://axiomhive.io/schemas/hcdaw/intake/v1.1" },
-    {
-      type: "object",
-      required: ["approval_record", "lifecycle_state"],
-      properties: {
-        approval_record: { $ref: "#/$defs/approval_record" },
-        lifecycle_state: { type: "string", enum: [LifecycleState.APPROVED] },
-      },
-    },
-  ],
+  required: [...HCDAW_INTAKE_SCHEMA.required, "approval_record"],
+  properties: {
+    ...HCDAW_INTAKE_SCHEMA.properties,
+    approval_record: { $ref: "#/$defs/approval_record" },
+    lifecycle_state: { type: "string", enum: [LifecycleState.APPROVED] },
+  },
   $defs: {
+    ...HCDAW_INTAKE_SCHEMA.$defs,
     approval_record: {
       type: "object",
+      additionalProperties: false,
       required: [
         "approval_id",
         "approver_identity",
@@ -428,63 +438,60 @@ export const HCDAW_EXECUTION_AUTHORIZED_SCHEMA: JSONSchema7 = {
       },
     },
   },
-};
+} satisfies AnySchema;
 
 // ============================================================================
 // STAGE 7: CLOSEOUT SCHEMA (seals closeout evidence)
 // ============================================================================
 
-export const HCDAW_CLOSEOUT_SCHEMA: JSONSchema7 = {
-  $schema: "https://json-schema.org/draft/2020-12/schema",
+export const HCDAW_CLOSEOUT_SCHEMA = {
+  ...HCDAW_EXECUTION_AUTHORIZED_SCHEMA,
   $id: "https://axiomhive.io/schemas/hcdaw/closeout/v1.1",
   title: "HCDAW v1.1 Closeout Schema",
   description: "Stage 7 validation: Execution-authorized schema + closeout evidence + governance signoff",
-  allOf: [
-    { $ref: "https://axiomhive.io/schemas/hcdaw/execution-authorized/v1.1" },
-    {
+  required: [
+    ...HCDAW_EXECUTION_AUTHORIZED_SCHEMA.required,
+    "execution_outcome",
+    "governance_signoff",
+    "closeout_evidence",
+  ],
+  properties: {
+    ...HCDAW_EXECUTION_AUTHORIZED_SCHEMA.properties,
+    execution_outcome: { type: "string", enum: Object.values(ExecutionOutcome) },
+    governance_signoff: { type: "string", enum: Object.values(GovernanceSignoff) },
+    lifecycle_state: { type: "string", enum: [LifecycleState.CLOSED] },
+    closeout_evidence: {
       type: "object",
+      additionalProperties: false,
       required: [
-        "execution_outcome",
-        "governance_signoff",
-        "closeout_evidence",
-        "lifecycle_state",
+        "execution_log_ref",
+        "recovery_verification",
+        "residual_impact_assessment",
+        "audit_bundle_ref",
+        "merkle_root_hash",
+        "rfc3161_timestamp",
       ],
       properties: {
-        execution_outcome: { type: "string", enum: Object.values(ExecutionOutcome) },
-        governance_signoff: { type: "string", enum: Object.values(GovernanceSignoff) },
-        lifecycle_state: { type: "string", enum: [LifecycleState.CLOSED] },
-        closeout_evidence: {
+        execution_log_ref: { type: "string", format: "uri" },
+        recovery_verification: {
           type: "object",
-          required: [
-            "execution_log_ref",
-            "recovery_verification",
-            "residual_impact_assessment",
-            "audit_bundle_ref",
-            "merkle_root_hash",
-            "rfc3161_timestamp",
-          ],
+          additionalProperties: false,
+          required: ["verified", "verified_by", "verified_at", "method"],
           properties: {
-            execution_log_ref: { type: "string", format: "uri" },
-            recovery_verification: {
-              type: "object",
-              required: ["verified", "verified_by", "verified_at", "method"],
-              properties: {
-                verified: { type: "boolean" },
-                verified_by: { type: "string" },
-                verified_at: { type: "string", format: "date-time" },
-                method: { type: "string", enum: ["automated", "manual_operator", "independent_review"] },
-              },
-            },
-            residual_impact_assessment: { type: "string" },
-            audit_bundle_ref: { type: "string", format: "uri" },
-            merkle_root_hash: { type: "string", pattern: "^[a-f0-9]{64}$" },
-            rfc3161_timestamp: { type: "string", format: "date-time" },
+            verified: { type: "boolean" },
+            verified_by: { type: "string" },
+            verified_at: { type: "string", format: "date-time" },
+            method: { type: "string", enum: ["automated", "manual_operator", "independent_review"] },
           },
         },
+        residual_impact_assessment: { type: "string" },
+        audit_bundle_ref: { type: "string", format: "uri" },
+        merkle_root_hash: { type: "string", pattern: "^[a-f0-9]{64}$" },
+        rfc3161_timestamp: { type: "string", format: "date-time" },
       },
     },
-  ],
-};
+  },
+} satisfies AnySchema;
 
 // ============================================================================
 // Schema Registry and Validation Helpers
@@ -492,7 +499,7 @@ export const HCDAW_CLOSEOUT_SCHEMA: JSONSchema7 = {
 
 export type SchemaStage = "intake" | "execution_authorized" | "closeout";
 
-export const HCDAW_SCHEMAS: Record<SchemaStage, JSONSchema7> = {
+export const HCDAW_SCHEMAS: Record<SchemaStage, AnySchema> = {
   intake: HCDAW_INTAKE_SCHEMA,
   execution_authorized: HCDAW_EXECUTION_AUTHORIZED_SCHEMA,
   closeout: HCDAW_CLOSEOUT_SCHEMA,

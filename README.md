@@ -1,0 +1,139 @@
+# Axiom Hive
+
+Axiom Hive is a TypeScript defensive swarm-agent framework designed around mission coordination, non-escalatory decision-making, and explicit ethical guardrails.
+
+The repository provides a small working example plus reusable in-memory components for coordinating agents ("demons"), distributing tasks, routing messages, checking ethical alignment, indexing repositories, and classifying web sources.
+
+> [!IMPORTANT]
+> Axiom Hive is a defensive, non-escalatory framework. It does not contain a real surveillance or autonomous mitigation implementation; the included demo models those workflows with local sample data and status reporting.
+
+## Features
+
+- **Mission coordination** — create missions, assign tasks and demons, track dependencies and status.
+- **Demon process management** — spawn agents, assign work, track state, heartbeat, retries, and failures.
+- **Message bus** — publish commands and status messages with acknowledgments, retries, and dead-letter handling.
+- **Ethics assessment** — evaluate text against supportive, harmful, and non-escalatory criteria.
+- **Task alignment monitoring** — compare completed tasks against mission objectives and ethical boundaries.
+- **Response guardrails** — detect and sanitize unsupported or commander-style authority language.
+- **Web-source classification** — classify technical sources and assign an accuracy score.
+- **Repository indexing** — record basic repository metadata and file counts.
+
+## Requirements
+
+- Node.js 18 or newer
+- npm
+
+## Installation
+
+```bash
+git clone https://github.com/sethxnmg/AxiomHiveDouble.git
+cd AxiomHiveDouble
+npm install
+```
+
+## Usage
+
+Run the example mission directly with `ts-node`:
+
+```bash
+npm run dev
+```
+
+Run it as compiled JavaScript:
+
+```bash
+npm run build
+npm start
+```
+
+The demo creates a defensive surveillance mission, adds two agents, runs ethics checks, executes sample surveillance and mitigation tasks, and produces an alignment report.
+
+## Available Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Run the TypeScript entry point with `ts-node` |
+| `npm run build` | Compile source files into `dist/` |
+| `npm start` | Run the compiled entry point |
+| `npm run typecheck` | Check types without emitting JavaScript |
+| `npm run lint` | Lint TypeScript files |
+
+## Project Structure
+
+```text
+src/
+├── index.ts                 # Demo entry point and example mission workflow
+├── types.ts                 # Shared mission, task, agent, and reporting types
+├── demonManager.ts          # Agent lifecycle and task assignment
+├── messageBus.ts            # In-memory message delivery and acknowledgments
+├── missionCoordinator.ts    # Mission and task state coordination
+├── ethics.ts                # Ethics and non-escalation assessment
+├── guardrails.ts            # Authority and response-language validation
+├── taskAlignmentMonitor.ts  # Objective and ethical alignment reports
+├── webSourceClassifier.ts   # Web-source quality classification
+├── repositoryIndexer.ts     # Repository metadata indexing
+├── demons/                  # Demon-related modules
+├── ethics/                  # Ethics modules
+├── feedback/                # Feedback modules
+├── messagebus/              # Message bus modules
+├── missions/                # Mission modules
+├── repos/                   # Repository modules
+├── sources/                 # Source modules
+└── surveillance/            # Surveillance modules
+```
+
+## Core Concepts
+
+### Mission
+
+A mission defines the objective, requirements, priority, assigned agents, tasks, and ethical boundaries. Missions move through pending, active, completed, and other task lifecycle states.
+
+### Demon
+
+A demon is an in-memory process representing an agent with capabilities, status, retries, and one current task.
+
+### Ethics assessment
+
+Before a mission or task proceeds, the framework evaluates the text for harmful and supportive language and checks it against configured ethical boundaries.
+
+### Alignment monitoring
+
+The alignment monitor produces a report containing:
+
+- Whether the mission objective was represented by the tasks
+- The number of aligned and drifted tasks
+- Per-demon compliance
+- Recorded violations
+
+## Development
+
+```bash
+npm install
+npm run typecheck
+npm run lint
+npm run build
+npm run dev
+``>
+
+## Configuration
+
+The project is configured for strict TypeScript compilation targeting ES2022:
+
+- CommonJS modules
+- `src/` as the source root
+- `dist/` as the build output
+- Declaration and source map generation
+
+## Contributing
+
+Contributions should preserve the project's defensive and non-escalatory goals.
+
+1. Fork the repository.
+2. Create a focused feature branch.
+3. Run type checking and linting.
+4. Add or update tests when behavior changes.
+5. Open a pull request with the purpose and expected behavior clearly described.
+
+## License
+
+No license is currently specified. Add a license before using or distributing this project in environments that require explicit terms.

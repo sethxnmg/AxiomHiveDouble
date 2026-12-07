@@ -18,6 +18,12 @@ The repository provides a small working example plus reusable in-memory componen
 - **Web-source classification** — classify technical sources and assign an accuracy score.
 - **Repository indexing** — record basic repository metadata and file counts.
 
+## Defensive Operations Documentation
+
+- [Defensive Operations and MCP Requirements](docs/DEFENSIVE_OPERATIONS_AND_MCP_REQUIREMENTS.md)
+- [Deployment artifacts](deployment-artifacts/README.md)
+- [Section 10 traceability](deployment-artifacts/section-10-traceability.md)
+
 ## Requirements
 
 - Node.js 18 or newer

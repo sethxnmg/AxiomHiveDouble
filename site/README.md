@@ -2,6 +2,8 @@
 
 A static, browser-based control-room prototype for planning and reviewing defensive software tasks with human approval gates. It is intentionally limited to synthetic/local workflow records: it does not connect to tools, execute commands, contact hosts or devices, or perform security testing.
 
+The canonical workflow specification is [`docs/HUMAN_CONTROLLED_DEFENSIVE_AUTOMATION_WORKFLOW.json`](../docs/HUMAN_CONTROLLED_DEFENSIVE_AUTOMATION_WORKFLOW.json).
+
 ## Run locally
 
 Open `site/index.html` in a modern browser, or serve the repository root with any static file server and open `/site/`. No package install or backend is needed. The dashboard uses browser `localStorage` for demo tasks and audit events. Use **Export audit** to download a JSON snapshot.

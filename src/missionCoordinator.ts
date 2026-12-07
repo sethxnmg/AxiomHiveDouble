@@ -1,7 +1,6 @@
 import {
   MissionId,
   MissionObjective,
-  Priority,
   Task,
   TaskStatus,
   TaskId,

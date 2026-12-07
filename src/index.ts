@@ -1,6 +1,5 @@
 import {
   DEFAULT_ETHICAL_BOUNDARIES,
-  EthicsVerdict,
   assessEthics,
   isNonEscalatory,
 } from "./ethics";
@@ -117,6 +116,7 @@ async function run(): Promise<void> {
     return;
   }
 
+  taskSurveillance.assignedDemonId = demonA.id;
   const t1 = coordinator.createTask(taskSurveillance);
   demonManager.assignTask(demonA.id, t1.id, mission.id);
   await bus.publish({
@@ -160,6 +160,7 @@ async function run(): Promise<void> {
     return;
   }
 
+  taskMitigation.assignedDemonId = demonB.id;
   const t2 = coordinator.createTask(taskMitigation);
   demonManager.assignTask(demonB.id, t2.id, mission.id);
   await bus.publish({

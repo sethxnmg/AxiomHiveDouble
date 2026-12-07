@@ -2,7 +2,6 @@ import {
   DemonId,
   Message,
   MessageId,
-  DemonStatus,
 } from "./types";
 
 type Handler = (message: Message) => void | Promise<void>;
